@@ -96,7 +96,7 @@ After creating the folder, offer to continue with kickoff. If accepted:
 
 1. Define the problem, users, desired outcome, and measurable success criteria in `PROJECT.md`.
 2. Separate MVP requirements from out-of-scope ideas. Avoid arbitrary feature limits; keep the MVP as small as needed to validate the goal.
-3. Compare viable technology choices only where the choice matters. Evaluate fit, complexity, ecosystem, maintenance, performance, portability, and cost. Verify current versions from official sources when web access is available; otherwise mark them `TO VERIFY`.
+3. For platform and technology decisions, load `guides/platform-dependency-planning.md` and `guides/architecture-review.md` as relevant. Follow requirements → delivery platform → technology candidates → architecture → environment/dependencies → validation. Inspect the actual environment and existing repository before recommending installation or migration. Classify dependencies as already installed, required now, required later, optional, or deferred/rejected. Compare fit, complexity, maintenance, performance, portability, security, and cost. Verify changing versions and compatibility from authoritative sources when available; otherwise mark them `TO VERIFY`.
 4. Record consequential decisions and rejected alternatives in `DECISIONS.md`.
 5. Build the smallest end-to-end working foundation (walking skeleton) and verify it.
 6. Create a roadmap of independently verifiable tasks.
@@ -167,7 +167,7 @@ A release additionally requires the agreed release checks, a clean-enough workin
 Load only the guide that materially helps the current decision; do not read every guide by default. The guides are in `guides/`:
 
 - `project-profiles.md` and `profiles/README.md`: shared classification and selective domain modules (load only the relevant profile files).
-- `architecture-review.md`: technology comparison, architecture boundaries, and decision records.
+- `architecture-review.md`: technology comparison, architecture boundaries, and decision records.\n- `platform-dependency-planning.md`: platform selection, inspect-first environment inventory, and dependency planning.
 - `quality-assurance.md`: risk-based testing, independent review, and completion evidence.
 - `local-model-optimization.md`: context efficiency and strategies for local or limited models.
 - `benchmarking.md`: reproducible comparison of workflow and model configurations.

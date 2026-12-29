@@ -41,8 +41,10 @@ if ([string]::IsNullOrWhiteSpace($Destination)) {
 
 if (-not [string]::IsNullOrWhiteSpace($RepoUrl)) {
     $url = $RepoUrl.Trim().TrimEnd('/')
-    if ($url -notmatch '^https?://') {
-        throw "RepoUrl must start with http:// or https://"
+    $parsedRepoUri = $null
+    $isValidRepoUri = [System.Uri]::TryCreate($url, [System.UriKind]::Absolute, [ref]$parsedRepoUri)
+    if (-not $isValidRepoUri -or @("http", "https") -notcontains $parsedRepoUri.Scheme -or [string]::IsNullOrWhiteSpace($parsedRepoUri.Host)) {
+        throw "RepoUrl must be a valid absolute HTTP or HTTPS URL with a host."
     }
     $sourceContent = @(
         "# Template source for the new-project skill.",

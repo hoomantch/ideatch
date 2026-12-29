@@ -399,7 +399,7 @@ try {
     $unsafeManifest = [pscustomobject]@{
         package = "new-project"
         version = "old"
-        files = @([pscustomobject]@{ path = "../outside-managed-sentinel.txt"; sha256 = "0000" })
+        files = @([pscustomobject]@{ path = "../outside-managed-sentinel.txt"; sha256 = (Get-FileHash -LiteralPath $outsideSentinel -Algorithm SHA256).Hash })
     }
     [System.IO.File]::WriteAllText((Join-Path $unsafeManifestDest ".new-project-kit-manifest.json"), ($unsafeManifest | ConvertTo-Json -Depth 6))
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null

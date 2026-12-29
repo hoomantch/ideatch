@@ -174,6 +174,11 @@ try {
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
 
+    $whatIfDest = Join-Path $tempRoot "whatif-skill"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfDest -WhatIf 2>$null | Out-Null
+    $whatIfCode = $LASTEXITCODE
+    Check "installer -WhatIf previews without creating destination" (($whatIfCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfDest)))
+
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE

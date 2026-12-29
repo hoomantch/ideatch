@@ -29,11 +29,14 @@ function Check {
 }
 
 function Invoke-Generator {
-    param([string[]]$Arguments)
+    param(
+        [string[]]$Arguments,
+        [string]$ScriptPath = $generator
+    )
     $previous = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $generator @Arguments 2>$null | Out-Null
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath @Arguments 2>$null | Out-Null
         return $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previous
@@ -185,6 +188,86 @@ try {
 
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+
+
+    # Exercise remote download using a deterministic local HTTP server.
+    $httpSkill = Join-Path $tempRoot "http-skill"
+    New-Item -ItemType Directory -Path $httpSkill | Out-Null
+    Copy-Item -Path (Join-Path $catalogDir "*") -Destination $httpSkill -Recurse -Force
+    $httpGenerator = Join-Path $httpSkill "scripts\\new-project.ps1"
+    $httpSourceFile = Join-Path $httpSkill "source.txt"
+    $tcpProbe = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+    $tcpProbe.Start()
+    $httpPort = ([System.Net.IPEndPoint]$tcpProbe.LocalEndpoint).Port
+    $tcpProbe.Stop()
+    $httpJob = Start-Job -ArgumentList $httpPort, (Join-Path $catalogDir "templates"), 6 -ScriptBlock {
+        param($port, $templatePath, $requestCount)
+        $server = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, [int]$port)
+        $server.Start()
+        Write-Output "READY"
+        try {
+            for ($requestIndex = 0; $requestIndex -lt [int]$requestCount; $requestIndex++) {
+                $client = $server.AcceptTcpClient()
+                try {
+                    $stream = $client.GetStream()
+                    $buffer = New-Object byte[] 4096
+                    $read = $stream.Read($buffer, 0, $buffer.Length)
+                    $requestLine = [System.Text.Encoding]::ASCII.GetString($buffer, 0, $read).Split("`r`n")[0]
+                    $requestPath = ($requestLine -split " ")[1].TrimStart("/")
+                    $fileName = [System.IO.Path]::GetFileName($requestPath)
+                    $filePath = Join-Path $templatePath $fileName
+                    if (Test-Path -LiteralPath $filePath) {
+                        $body = [System.IO.File]::ReadAllBytes($filePath)
+                        $status = "200 OK"
+                    } else {
+                        $body = [System.Text.Encoding]::UTF8.GetBytes("not found")
+                        $status = "404 Not Found"
+                    }
+                    $headers = "HTTP/1.1 $status`r`nContent-Type: text/plain; charset=utf-8`r`nContent-Length: $($body.Length)`r`nConnection: close`r`n`r`n"
+                    $headerBytes = [System.Text.Encoding]::ASCII.GetBytes($headers)
+                    $stream.Write($headerBytes, 0, $headerBytes.Length)
+                    $stream.Write($body, 0, $body.Length)
+                    $stream.Flush()
+                } finally {
+                    $client.Close()
+                }
+            }
+        } finally {
+            $server.Stop()
+        }
+    }
+    $httpReady = $false
+    for ($wait = 0; $wait -lt 50; $wait++) {
+        $jobOutput = @(Receive-Job -Job $httpJob -Keep)
+        if ($jobOutput -contains "READY") { $httpReady = $true; break }
+        Start-Sleep -Milliseconds 100
+    }
+    [System.IO.File]::WriteAllText($httpSourceFile, "http://127.0.0.1:$httpPort`n", (New-Object System.Text.UTF8Encoding($false)))
+    $httpCode = -1
+    if ($httpReady) {
+        $httpCode = Invoke-Generator -Arguments @("-Name", "HttpDownloadApp", "-Location", $tempRoot) -ScriptPath $httpGenerator
+    }
+    $httpProject = Join-Path $tempRoot "HttpDownloadApp"
+    Check "generator downloads all templates over HTTP" (($httpReady) -and ($httpCode -eq 0) -and (Test-Path -LiteralPath (Join-Path $httpProject "SESSION.md")))
+    Wait-Job -Job $httpJob -Timeout 5 | Out-Null
+    if ($httpJob.State -eq "Running") { Stop-Job -Job $httpJob }
+    Remove-Job -Job $httpJob -Force
+
+    # A failed remote source should use a valid cache, then bundled templates.
+    $fallbackSkill = Join-Path $tempRoot "fallback-skill"
+    New-Item -ItemType Directory -Path $fallbackSkill | Out-Null
+    Copy-Item -Path (Join-Path $catalogDir "*") -Destination $fallbackSkill -Recurse -Force
+    $fallbackGenerator = Join-Path $fallbackSkill "scripts\\new-project.ps1"
+    $fallbackSourceFile = Join-Path $fallbackSkill "source.txt"
+    [System.IO.File]::WriteAllText($fallbackSourceFile, "http://127.0.0.1:1/unreachable`n", (New-Object System.Text.UTF8Encoding($false)))
+    $fallbackCache = Join-Path $fallbackSkill "cache\\templates"
+    New-Item -ItemType Directory -Path $fallbackCache -Force | Out-Null
+    Copy-Item -Path (Join-Path (Join-Path $catalogDir "templates") "*") -Destination $fallbackCache -Force
+    $cacheCode = Invoke-Generator -Arguments @("-Name", "CacheFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
+    Check "generator falls back to a valid local cache after HTTP failure" (($cacheCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "CacheFallbackApp") "SESSION.md")))
+    Remove-Item -LiteralPath $fallbackCache -Recurse -Force
+    $bundledCode = Invoke-Generator -Arguments @("-Name", "BundledFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
+    Check "generator falls back to bundled templates when cache is unavailable" (($bundledCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "BundledFallbackApp") "SESSION.md")))
 
     $emptyTemplateSource = Join-Path $tempRoot "empty-template-source"
     New-Item -ItemType Directory -Path $emptyTemplateSource | Out-Null

@@ -1,6 +1,6 @@
 # Optional Development Guides
 
-Load only the guide relevant to the current task. These are reference modules, not mandatory ceremony; the core workflow remains in SKILL.md.
+Load only the guide relevant to the current task. These are reference modules, not mandatory ceremony; the core workflow remains in `SKILL.md`.
 
 | Guide | Use when |
 |---|---|

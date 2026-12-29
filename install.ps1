@@ -1,24 +1,18 @@
 <#
 .SYNOPSIS
-  Install the new-project skill into OpenCode (global: ~/.config/opencode/skills/new-project).
+  Install the new-project skill into OpenCode.
 
 .DESCRIPTION
-  Copies the catalog\new-project folder into the OpenCode skills folder. When -RepoUrl is
-  provided, the GitHub template source URL is also written to catalog\new-project\source.txt
-  (for committing) and to the installed copy of the skill.
+  Installs the files listed in catalog/index.json. A destination manifest tracks files
+  managed by this installer so obsolete, unchanged package files can be removed safely
+  during later updates. Unknown user files and locally modified obsolete files are kept.
+  When -RepoUrl is provided, the template source URL is also written to the catalog source.
 
 .PARAMETER RepoUrl
-  Raw URL of the skill folder on GitHub, for example:
-  https://raw.githubusercontent.com/<USER>/<REPO>/main/catalog/new-project
+  Raw URL of the skill folder on GitHub.
 
 .PARAMETER Destination
-  Installation folder for the skill. Default: ~/.config/opencode/skills/new-project
-
-.EXAMPLE
-  .\install.ps1
-
-.EXAMPLE
-  .\install.ps1 -RepoUrl "https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project"
+  Installation folder for the skill. Default: ~/.config/opencode/skills/new-project.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -28,15 +22,39 @@ param(
 
 $ErrorActionPreference = "Stop"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-
 $root = $PSScriptRoot
-$sourceSkill = Join-Path $root "catalog\new-project"
+$sourceSkill = Join-Path (Join-Path $root "catalog") "new-project"
+$indexPath = Join-Path (Join-Path $root "catalog") "index.json"
+$manifestName = ".new-project-kit-manifest.json"
+
 if (-not (Test-Path -LiteralPath (Join-Path $sourceSkill "SKILL.md"))) {
     throw "Skill folder not found: $sourceSkill"
 }
+if (-not (Test-Path -LiteralPath $indexPath)) {
+    throw "Skill catalog not found: $indexPath"
+}
+
+$index = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8 | ConvertFrom-Json
+$skillEntry = @($index.skills | Where-Object { $_.name -eq "new-project" }) | Select-Object -First 1
+if ($null -eq $skillEntry -or $null -eq $skillEntry.files -or $skillEntry.files.Count -eq 0) {
+    throw "The catalog does not contain a valid new-project package file list."
+}
+$packageVersion = [string]$skillEntry.version
+$packageFiles = @()
+foreach ($relativePath in $skillEntry.files) {
+    $relative = ([string]$relativePath) -replace "\\", "/"
+    if ([string]::IsNullOrWhiteSpace($relative) -or $relative.StartsWith("/") -or $relative -match '(^|/)\.\.(/|$)' -or $relative -match '^[A-Za-z]:') {
+        throw "Unsafe package path in catalog: $relativePath"
+    }
+    $sourcePath = Join-Path $sourceSkill ($relative -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+    if (-not (Test-Path -LiteralPath $sourcePath -PathType Leaf)) {
+        throw "Catalog package file is missing: $sourcePath"
+    }
+    $packageFiles += $relative
+}
 
 if ([string]::IsNullOrWhiteSpace($Destination)) {
-    $Destination = Join-Path $HOME ".config\opencode\skills\new-project"
+    $Destination = Join-Path (Join-Path (Join-Path (Join-Path $HOME ".config") "opencode") "skills") "new-project"
 }
 
 if (-not [string]::IsNullOrWhiteSpace($RepoUrl)) {
@@ -55,7 +73,7 @@ if (-not [string]::IsNullOrWhiteSpace($RepoUrl)) {
     $sourceFile = Join-Path $sourceSkill "source.txt"
     if ($PSCmdlet.ShouldProcess($sourceFile, "Update template source URL")) {
         [System.IO.File]::WriteAllText($sourceFile, $sourceContent, $utf8NoBom)
-        Write-Host "source.txt in catalog\new-project updated (remember to commit + push to GitHub)." -ForegroundColor Yellow
+        Write-Host "source.txt in catalog/new-project updated (remember to commit + push to GitHub)." -ForegroundColor Yellow
     }
 }
 
@@ -64,7 +82,66 @@ if ($PSCmdlet.ShouldProcess($Destination, "Install or update the new-project ski
     if (-not (Test-Path -LiteralPath $Destination)) {
         New-Item -ItemType Directory -Path $Destination -Force | Out-Null
     }
-    Copy-Item -Path (Join-Path $sourceSkill "*") -Destination $Destination -Recurse -Force
+    if (-not (Test-Path -LiteralPath $Destination -PathType Container)) {
+        throw "Installation destination is not a directory: $Destination"
+    }
+
+    $manifestPath = Join-Path $Destination $manifestName
+    $previousManaged = @{}
+    if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
+        try {
+            $previous = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+            foreach ($entry in $previous.files) {
+                if ($null -ne $entry.path -and $null -ne $entry.sha256) {
+                    $previousManaged[[string]$entry.path] = [string]$entry.sha256
+                }
+            }
+        } catch {
+            throw "The installer manifest is invalid; refusing to remove or overwrite managed files: $($_.Exception.Message)"
+        }
+    } else {
+        Write-Host "No prior installer manifest found; untracked legacy files will be preserved." -ForegroundColor Yellow
+    }
+
+    $currentSet = @{}
+    foreach ($relative in $packageFiles) { $currentSet[$relative] = $true }
+
+    foreach ($oldPath in @($previousManaged.Keys)) {
+        if ($currentSet.ContainsKey($oldPath)) { continue }
+        $oldDestination = Join-Path $Destination ($oldPath -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+        if (-not (Test-Path -LiteralPath $oldDestination -PathType Leaf)) { continue }
+        $oldHash = (Get-FileHash -LiteralPath $oldDestination -Algorithm SHA256).Hash
+        if ($oldHash -eq $previousManaged[$oldPath]) {
+            Remove-Item -LiteralPath $oldDestination -Force
+            Write-Host "  - removed obsolete managed file: $oldPath"
+        } else {
+            Write-Host "  ! kept locally modified obsolete file: $oldPath" -ForegroundColor Yellow
+        }
+    }
+
+    $manifestEntries = @()
+    foreach ($relative in $packageFiles) {
+        $sourcePath = Join-Path $sourceSkill ($relative -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+        $destinationPath = Join-Path $Destination ($relative -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+        $parent = Split-Path -Parent $destinationPath
+        if (-not (Test-Path -LiteralPath $parent)) {
+            New-Item -ItemType Directory -Path $parent -Force | Out-Null
+        }
+        if ((Test-Path -LiteralPath $destinationPath) -and -not (Test-Path -LiteralPath $destinationPath -PathType Leaf)) {
+            throw "A directory conflicts with a package file path: $destinationPath"
+        }
+        Copy-Item -LiteralPath $sourcePath -Destination $destinationPath -Force
+        $hash = (Get-FileHash -LiteralPath $destinationPath -Algorithm SHA256).Hash
+        $manifestEntries += [pscustomobject]@{ path = $relative; sha256 = $hash }
+    }
+
+    $manifest = [pscustomobject]@{
+        package = "new-project"
+        version = $packageVersion
+        files = $manifestEntries
+    }
+    $manifestJson = $manifest | ConvertTo-Json -Depth 6
+    [System.IO.File]::WriteAllText($manifestPath, $manifestJson + "`n", $utf8NoBom)
     $installPerformed = $true
 }
 
@@ -82,14 +159,12 @@ if (Test-Path -LiteralPath $destSource) {
 
 Write-Host ""
 if ($installPerformed) {
-    Write-Host "Skill installed at: $Destination" -ForegroundColor Green
+    Write-Host "Skill installed at: $Destination (package version $packageVersion)" -ForegroundColor Green
 } else {
     Write-Host "Installation previewed; no skill files were changed." -ForegroundColor Yellow
 }
 if ([string]::IsNullOrWhiteSpace($configuredUrl)) {
     Write-Host "GitHub template source: NOT SET YET (using local/cached templates for now)." -ForegroundColor Yellow
-    Write-Host "After the GitHub repo exists, run:"
-    Write-Host "  .\install.ps1 -RepoUrl `"https://raw.githubusercontent.com/<USER>/<REPO>/main/catalog/new-project`""
 } else {
     Write-Host "GitHub template source: $configuredUrl"
 }

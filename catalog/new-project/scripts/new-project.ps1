@@ -266,7 +266,7 @@ if ($Git) {
         }
     }
 } else {
-    Write-Host "Git initialization skipped. Pass -Git to initialize a repository and create an initial commit." -ForegroundColor DarkGray
+    Write-Host "Git initialization skipped. Pass -Git to initialize a repository and stage the templates (a commit is created only when Git identity is configured)." -ForegroundColor DarkGray
 }
 
 # --- Summary ----------------------------------------------------------------

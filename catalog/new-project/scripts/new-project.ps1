@@ -6,7 +6,7 @@
   Downloads the templates (AGENTS.md, PROJECT.md, ROADMAP.md, DECISIONS.md, SESSION.md,
   gitignore.template) from the GitHub URL in source.txt (or a local folder), copies them
   into a new project folder, replaces the <Project Name> placeholder, and (optionally)
-  initializes git with an initial commit.
+  initializes Git and creates an initial commit only when -Git is explicitly supplied.
 
   Template source order:
     1. -Source (http/https URL or local folder, either the skill folder or its templates folder)
@@ -20,8 +20,11 @@
 .PARAMETER Location
   Parent folder where the project will be created. Default: current directory.
 
+.PARAMETER Git
+  Explicitly initialize Git and create an initial commit when Git identity is configured.
+
 .PARAMETER NoGit
-  Skip git initialization and the initial commit.
+  Deprecated compatibility switch. Git is now opt-in, so this switch is no longer needed.
 
 .PARAMETER Force
   Allow copying templates into an existing folder (templates are overwritten; .gitignore is not).
@@ -43,12 +46,17 @@ param(
 
     [switch]$NoGit,
 
+    [switch]$Git,
+
     [switch]$Force,
 
     [string]$Source = ""
 )
 
 $ErrorActionPreference = "Stop"
+if ($Git -and $NoGit) {
+    throw "Use either -Git or -NoGit, not both."
+}
 
 # --- Validate project name -------------------------------------------------
 if ([string]::IsNullOrWhiteSpace($Name)) {
@@ -227,42 +235,38 @@ if (-not (Test-Path -LiteralPath $gitignoreDst)) {
     Write-Host "  = .gitignore (already exists, not overwritten)"
 }
 
-# --- Initialize git (optional) ---------------------------------------------
-if (-not $NoGit) {
+# --- Initialize Git only when explicitly requested ------------------------
+if ($Git) {
     if (-not $createdProjectFolder) {
-        Write-Host "Existing folder: automatic Git initialization/commit skipped to protect its history and staged changes." -ForegroundColor Yellow
+        Write-Host "Existing folder: Git initialization/commit skipped to protect its history and staged changes." -ForegroundColor Yellow
     } else {
-    $gitCmd = Get-Command git -ErrorAction SilentlyContinue
-    if (-not $gitCmd) {
-        Write-Host ""
-        Write-Host "WARNING: git was not found in PATH. Git initialization skipped." -ForegroundColor Yellow
-        Write-Host "Once git is installed, run inside the project folder:"
-        Write-Host "  git init ; git add -A ; git commit -m `"chore: project foundation`""
-    } else {
-        if (-not (Test-Path -LiteralPath (Join-Path $projectDir ".git"))) {
-            & git -C $projectDir init | Out-Null
-        }
-        & git -C $projectDir add -- AGENTS.md PROJECT.md ROADMAP.md DECISIONS.md SESSION.md .gitignore
-        if ($LASTEXITCODE -ne 0) { throw "Git staging failed (exit code $LASTEXITCODE)." }
-
-        $userName = (& git config user.name) 2>$null
-        $userEmail = (& git config user.email) 2>$null
-
-        if ([string]::IsNullOrWhiteSpace($userName) -or [string]::IsNullOrWhiteSpace($userEmail)) {
-            Write-Host ""
-            Write-Host "WARNING: git identity (user.name / user.email) is not set. Initial commit skipped." -ForegroundColor Yellow
-            Write-Host "Set it once:  git config --global user.name `"Your Name`" ; git config --global user.email `"you@example.com`""
-            Write-Host "Then in the project folder:  git commit -m `"chore: project foundation`""
+        $gitCmd = Get-Command git -ErrorAction SilentlyContinue
+        if (-not $gitCmd) {
+            Write-Host "WARNING: Git was not found in PATH. Initialization skipped." -ForegroundColor Yellow
         } else {
-            & git -C $projectDir commit -m "chore: project foundation (workflow templates)" | Out-Null
-            if ($LASTEXITCODE -ne 0) {
-                Write-Host "WARNING: initial commit failed. Check the git output above." -ForegroundColor Yellow
+            & git -C $projectDir init | Out-Null
+            if ($LASTEXITCODE -ne 0) { throw "Git initialization failed (exit code $LASTEXITCODE)." }
+            & git -C $projectDir add -- AGENTS.md PROJECT.md ROADMAP.md DECISIONS.md SESSION.md .gitignore
+            if ($LASTEXITCODE -ne 0) { throw "Git staging failed (exit code $LASTEXITCODE)." }
+
+            $userName = (& git config user.name) 2>$null
+            $userEmail = (& git config user.email) 2>$null
+
+            if ([string]::IsNullOrWhiteSpace($userName) -or [string]::IsNullOrWhiteSpace($userEmail)) {
+                Write-Host "Git repository initialized and files staged; initial commit skipped because Git identity is not configured." -ForegroundColor Yellow
+                Write-Host "Configure user.name and user.email, then commit when ready."
             } else {
-                Write-Host "Git repo created + initial commit succeeded." -ForegroundColor Green
+                & git -C $projectDir commit -m "chore: project foundation (workflow templates)" | Out-Null
+                if ($LASTEXITCODE -ne 0) {
+                    Write-Host "WARNING: initial commit failed. The repository and staged files were kept." -ForegroundColor Yellow
+                } else {
+                    Write-Host "Git repo created + initial commit succeeded." -ForegroundColor Green
+                }
             }
         }
     }
-    }
+} else {
+    Write-Host "Git initialization skipped. Pass -Git to initialize a repository and create an initial commit." -ForegroundColor DarkGray
 }
 
 # --- Summary ----------------------------------------------------------------

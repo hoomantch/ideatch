@@ -4,6 +4,10 @@ All notable changes to the installable New Project Kit package are documented he
 
 This project uses the package version in `catalog/index.json`. The current package version is **13**.
 
+## [Unreleased]
+
+- Defer macOS support. The supported platform matrix is Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows/Linux; macOS is excluded from support claims and CI.
+
 ## [13] - 2026-12-29
 
 - Support Windows PowerShell 5.1 and PowerShell 7 on Windows, Linux, and macOS.

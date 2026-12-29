@@ -179,6 +179,18 @@ try {
     $whatIfCode = $LASTEXITCODE
     Check "installer -WhatIf previews without creating destination" (($whatIfCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfDest)))
 
+    $existingWhatIfDest = Join-Path $tempRoot "whatif-existing-skill"
+    New-Item -ItemType Directory -Path $existingWhatIfDest | Out-Null
+    $existingSkillFile = Join-Path $existingWhatIfDest "SKILL.md"
+    $existingSentinel = Join-Path $existingWhatIfDest "user-data.txt"
+    [System.IO.File]::WriteAllText($existingSkillFile, "keep old skill")
+    [System.IO.File]::WriteAllText($existingSentinel, "keep user data")
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $existingWhatIfDest -WhatIf 2>$null | Out-Null
+    $existingWhatIfCode = $LASTEXITCODE
+    $existingSkillAfter = [System.IO.File]::ReadAllText($existingSkillFile, [System.Text.Encoding]::UTF8)
+    $existingSentinelAfter = [System.IO.File]::ReadAllText($existingSentinel, [System.Text.Encoding]::UTF8)
+    Check "installer -WhatIf preserves existing skill files and user data" (($existingWhatIfCode -eq 0) -and ($existingSkillAfter -ceq "keep old skill") -and ($existingSentinelAfter -ceq "keep user data"))
+
     $whatIfRepoUrl = "https://raw.githubusercontent.com/example/project/main/catalog/new-project"
     $whatIfRepoDest = Join-Path $tempRoot "whatif-repourl-skill"
     $sourceFile = Join-Path $catalogDir "source.txt"

@@ -6,6 +6,9 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
+- Connect acceptance criteria to verification evidence and roadmap status; add project-specific UX, accessibility, compatibility, performance, security, and reliability checks where relevant.
+- Add evidence-based release GO/NO-GO guidance and distinguish readiness recommendation from explicit deployment/publication authorization.
+
 - Clarify optional agent delegation, capability detection, coordinator accountability, conflict handling, and sequential fallback.
 - Strengthen context-limited model workflows and honest fallback when shell, browser, editing, or test capabilities are unavailable.
 

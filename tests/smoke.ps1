@@ -98,6 +98,8 @@ try {
     foreach ($f in $expected) { if (-not (Test-Path -LiteralPath (Join-Path $proj $f))) { $allExist = $false } }
     Check "project contains 5 templates + .gitignore" $allExist
     Check "Git is not initialized by default" (-not (Test-Path -LiteralPath (Join-Path $proj ".git")))
+    $codeGitConflict = Invoke-Generator @("-Name", "GitConflict", "-Location", $tempRoot, "-Git", "-NoGit", "-Source", $catalogDir)
+    Check "conflicting -Git and -NoGit options rejected" ($codeGitConflict -ne 0)
 
     if (Get-Command git -ErrorAction SilentlyContinue) {
         $codeGit = Invoke-Generator @("-Name", "SmokeGit", "-Location", $tempRoot, "-Git", "-Source", $catalogDir)
@@ -151,14 +153,16 @@ try {
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE
+    $installedGuidesOk = $true
+    foreach ($guide in $guideFiles) {
+        $installedGuidePath = Join-Path $installDest ($guide.Replace("/", [System.IO.Path]::DirectorySeparatorChar))
+        if (-not (Test-Path -LiteralPath $installedGuidePath)) { $installedGuidesOk = $false }
+    }
     $installOk = ($installCode -eq 0) -and
         (Test-Path -LiteralPath (Join-Path $installDest "SKILL.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-profiles.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "guides\agent-orchestration.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-intelligence.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "guides\continuous-improvement.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1"))
-    Check "installer copies skill and optional guides to destination" $installOk
+        (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1")) -and
+        $installedGuidesOk
+    Check "installer copies every catalog guide and the generator" $installOk
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

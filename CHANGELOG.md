@@ -6,23 +6,19 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
-- Connect acceptance criteria to verification evidence and roadmap status; add project-specific UX, accessibility, compatibility, performance, security, and reliability checks where relevant.
-- Add evidence-based release GO/NO-GO guidance and distinguish readiness recommendation from explicit deployment/publication authorization.
+Future changes after v14 will be recorded here.
 
-- Clarify optional agent delegation, capability detection, coordinator accountability, conflict handling, and sequential fallback.
-- Strengthen context-limited model workflows and honest fallback when shell, browser, editing, or test capabilities are unavailable.
+## [14] - 2026-12-29
 
-- Add lifecycle guidance for resuming projects, reconciling handoffs with repository evidence, updating only durable project state, and handling changed requirements.
-- Connect milestone completion, continuous QA, release readiness, rollback, and maintenance to observable evidence and explicit authorization.
-- Add requirement-first platform and technology planning, including local/hosted/hybrid delivery decisions.
-- Require inspect-first environment awareness and honest Verified/Reported/Unknown/Unavailable states.
-- Classify dependencies as already installed, required now/later, optional, or deferred/rejected; avoid unnecessary installs.
-- Require approval for large downloads, paid services, elevated permissions, and system-wide changes.
-- Add outcome-driven planning guidance for evaluating meaningful feature requests against product goals, user journeys, scope, quality, and complexity.
-- Connect project outcomes to observable acceptance criteria, roadmap tasks, and verification evidence.
-- Clarify when a compact project brief is sufficient versus when a structured PRD is justified.
-- Improve project and roadmap templates with lightweight outcome traceability.
-- Defer macOS support. The supported platform matrix is Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows/Linux; macOS is excluded from support claims and CI.
+- Introduce the Adaptive Consultant workflow with intent classification, progressive discovery, evidence labels, and protection against treating examples as real project requests.
+- Add modular project profiles and separate product type, capabilities, and delivery platform.
+- Add outcome-driven feature evaluation, acceptance criteria, and proportional project artifacts.
+- Add requirement-first platform, architecture, and dependency planning with inspect-first environment states and approval for high-impact installations.
+- Add lifecycle and project intelligence guidance for handoffs, iteration, release, and maintenance.
+- Improve optional agent orchestration and local-model adaptation with verified capability checks and sequential fallbacks.
+- Strengthen quality assurance with criterion-to-evidence mapping, project-specific checks, and release GO/NO-GO guidance.
+- Remove macOS from supported targets. Supported targets are Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows/Linux.
+- Preserve the existing PowerShell installer/generator safety behavior and regression suite.
 
 ## [13] - 2026-12-29
 

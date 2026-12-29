@@ -23,6 +23,7 @@ user writes in (e.g. Bahasa Indonesia); the chosen working language is recorded 
 | `install.ps1` | Installs/updates the skill in `~/.config/opencode/skills/new-project` |
 | `tests/smoke.ps1` | Offline smoke tests for the kit (scripts, catalog, templates, generator) |
 | `.gitattributes` | Keeps LF line endings in the repo (raw downloads stay LF) |
+| `LICENSE` | MIT License |
 | `arsip/edisi-2/` | Original full Indonesian edition (workflow, Qwen reference, research, old templates) — reference only |
 | `arsip/edisi-3-id/` | Previous Indonesian edition of this skill (`buat-proyek`) — archive |
 
@@ -149,6 +150,11 @@ One task cycle: **select → read the code → plan → get approval → failing
 | Per task | — | target 5–20K tokens of context; reset chat when switching tasks |
 
 Full details (Indonesian): `arsip/edisi-2/REFERENSI-QWEN.md`.
+
+## License
+
+MIT — see [LICENSE](LICENSE). You may use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies, provided the copyright and permission notice are included.
 
 ## Troubleshooting
 

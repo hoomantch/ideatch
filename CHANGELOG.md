@@ -2,7 +2,13 @@
 
 All notable changes to the installable New Project Kit package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current package version is **10**.
+This project uses the package version in `catalog/index.json`. The current package version is **11**.
+
+## [11] - 2026-12-29
+
+- Add Indonesian-language discovery phrases for common project-start requests.
+- Add contributor, security, and community policies plus issue and pull request templates.
+- Document the archived Qwen model reference and clarify current CI/platform coverage.
 
 ## [10] - 2026-12-29
 

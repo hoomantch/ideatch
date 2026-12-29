@@ -4,9 +4,11 @@ Load only the guide relevant to the current task. These are reference modules, n
 
 | Guide | Use when |
 |---|---|
-| [Project profiles](project-profiles.md) | Classifying a project and choosing a tailored checklist |
+| [Project profiles](project-profiles.md) | Applying shared classification rules |
+| [Profile index](profiles/README.md) | Selecting one or more focused domain modules |
 | [Architecture review](architecture-review.md) | Selecting or revisiting a stack, architecture, or major boundary |
 | [Quality assurance](quality-assurance.md) | Designing test strategy, reviewing changes, or preparing a release |
+| [Adaptive discovery](adaptive-discovery.md) | Selecting high-value discovery questions and aligning work to outcomes |
 | [Local model optimization](local-model-optimization.md) | Working with local, small, quantized, or context-limited coding models |
 | [Workflow benchmarking](benchmarking.md) | Comparing workflow versions or measuring agent effectiveness |
 | [Agent orchestration](agent-orchestration.md) | Delegating bounded tasks and integrating specialist work |

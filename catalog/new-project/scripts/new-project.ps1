@@ -111,7 +111,7 @@ function Get-RemoteTemplateText {
     $request.Method = "GET"
     $request.Timeout = 15000
     $request.ReadWriteTimeout = 15000
-    $request.UserAgent = "NewProjectKit/11"
+    $request.UserAgent = "NewProjectKit/12"
     $response = $null
     $reader = $null
     try {

@@ -69,6 +69,12 @@ foreach ($f in $guideFiles) {
 }
 Check "catalog includes all specialist guides" $guidesOk
 Check "repository README exists" (Test-Path -LiteralPath (Join-Path $root "README.md"))
+$communityDocs = @("CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", ".github\\PULL_REQUEST_TEMPLATE.md", ".github\\ISSUE_TEMPLATE\\bug_report.yml")
+$communityDocsOk = $true
+foreach ($doc in $communityDocs) {
+    if (-not (Test-Path -LiteralPath (Join-Path $root $doc))) { $communityDocsOk = $false }
+}
+Check "open-source contribution and policy documents exist" $communityDocsOk
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
 $referencesAllGuides = $true
 foreach ($guide in @("agent-orchestration.md", "project-intelligence.md", "continuous-improvement.md")) {

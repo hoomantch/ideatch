@@ -351,6 +351,41 @@ try {
     }
     $installOk = ($installCode -eq 0) -and $installedPackageOk
     Check "installer copies every catalog-listed package file" $installOk
+
+    $installManifestPath = Join-Path $installDest ".new-project-kit-manifest.json"
+    $installManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $obsoleteDir = Join-Path $installDest "guides"
+    $obsoleteFile = Join-Path $obsoleteDir "obsolete-managed-guide.md"
+    $modifiedObsoleteFile = Join-Path $obsoleteDir "modified-obsolete-guide.md"
+    [System.IO.File]::WriteAllText($obsoleteFile, "obsolete package content")
+    [System.IO.File]::WriteAllText($modifiedObsoleteFile, "user modified content")
+    $obsoleteOriginalHash = (Get-FileHash -LiteralPath $obsoleteFile -Algorithm SHA256).Hash
+    $modifiedOriginalHash = (Get-FileHash -InputStream ([System.IO.MemoryStream]::new([System.Text.Encoding]::UTF8.GetBytes("original package content"))) -Algorithm SHA256).Hash
+    $installManifest.files = @($installManifest.files) + @(
+        [pscustomobject]@{ path = "guides/obsolete-managed-guide.md"; sha256 = $obsoleteOriginalHash },
+        [pscustomobject]@{ path = "guides/modified-obsolete-guide.md"; sha256 = $modifiedOriginalHash }
+    )
+    [System.IO.File]::WriteAllText($installManifestPath, ($installManifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
+    $unknownUserFile = Join-Path $installDest "my-local-notes.txt"
+    [System.IO.File]::WriteAllText($unknownUserFile, "keep user data")
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    $updateCode = $LASTEXITCODE
+    $modifiedObsoleteContent = [System.IO.File]::ReadAllText($modifiedObsoleteFile, [System.Text.Encoding]::UTF8)
+    $updatedManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $staleWasRemoved = -not (Test-Path -LiteralPath $obsoleteFile)
+    $modifiedStaleWasKept = (Test-Path -LiteralPath $modifiedObsoleteFile) -and ($modifiedObsoleteContent -ceq "user modified content")
+    $unknownUserWasKept = (Test-Path -LiteralPath $unknownUserFile) -and ([System.IO.File]::ReadAllText($unknownUserFile) -ceq "keep user data")
+    $manifestHasOnlyCurrentFiles = (@($updatedManifest.files).Count -eq @($index.skills[0].files).Count)
+    Check "installer removes unchanged obsolete managed files and preserves user files" (($updateCode -eq 0) -and $staleWasRemoved -and $modifiedStaleWasKept -and $unknownUserWasKept -and $manifestHasOnlyCurrentFiles)
+
+    $whatIfManagedDest = Join-Path $tempRoot "whatif-managed-update"
+    New-Item -ItemType Directory -Path $whatIfManagedDest | Out-Null
+    Copy-Item -LiteralPath $installManifestPath -Destination (Join-Path $whatIfManagedDest ".new-project-kit-manifest.json")
+    $whatIfStaleFile = Join-Path $whatIfManagedDest "stale.md"
+    [System.IO.File]::WriteAllText($whatIfStaleFile, "must remain")
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfManagedDest -WhatIf 2>$null | Out-Null
+    $whatIfManagedCode = $LASTEXITCODE
+    Check "installer -WhatIf does not remove existing destination files" (($whatIfManagedCode -eq 0) -and (Test-Path -LiteralPath $whatIfStaleFile))
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

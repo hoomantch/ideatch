@@ -120,9 +120,12 @@ try {
         $protectedCode = Invoke-Generator @("-Name", "ProtectedGit", "-Location", $tempRoot, "-Git", "-Force", "-Source", $catalogDir)
         $stagedAfter = @(& git -C $protectedGit diff --cached --name-only)
         $gitRoot = (& git -C $protectedGit rev-parse --show-toplevel)
+        $normalizedGitRoot = [System.IO.Path]::GetFullPath($gitRoot.Trim())
+        $normalizedProtectedGit = [System.IO.Path]::GetFullPath($protectedGit)
+        $sameGitRoot = [string]::Equals($normalizedGitRoot, $normalizedProtectedGit, [System.StringComparison]::OrdinalIgnoreCase)
         $gitStatePreserved = ($gitInitCode -eq 0) -and ($protectedCode -eq 0) -and
             (Test-Path -LiteralPath (Join-Path $protectedGit ".git")) -and
-            ($gitRoot.TrimEnd("\") -eq $protectedGit.TrimEnd("\")) -and
+            $sameGitRoot -and
             ($stagedBefore.Count -eq 1) -and ($stagedAfter.Count -eq 1) -and
             ($stagedAfter[0] -eq "user-staged.txt")
         Check "-Git -Force preserves existing repository and staged changes" $gitStatePreserved

@@ -177,7 +177,7 @@ try {
     $emptyTemplateSource = Join-Path $tempRoot "empty-template-source"
     New-Item -ItemType Directory -Path $emptyTemplateSource | Out-Null
     foreach ($f in @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md", "gitignore.template")) {
-        Copy-Item -LiteralPath (Join-Path $catalogDir (Join-Path $catalogDir "templates") $f) -Destination $emptyTemplateSource
+        Copy-Item -LiteralPath (Join-Path (Join-Path $catalogDir "templates") $f) -Destination $emptyTemplateSource
     }
     [System.IO.File]::WriteAllText((Join-Path $emptyTemplateSource "PROJECT.md"), "")
     $emptyTemplateProject = Join-Path $tempRoot "EmptyTemplateApp"

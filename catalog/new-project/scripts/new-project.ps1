@@ -82,7 +82,7 @@ if ($reserved -contains $baseName.ToUpperInvariant()) {
 # --- Skill folder & template list ------------------------------------------
 $skillDir = Split-Path -Parent $PSScriptRoot
 $localTemplateDir = Join-Path $skillDir "templates"
-$cacheDir = Join-Path $skillDir "cache\templates"
+$cacheDir = Join-Path (Join-Path $skillDir "cache") "templates"
 $sourceFile = Join-Path $skillDir "source.txt"
 
 $files = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md", "gitignore.template")

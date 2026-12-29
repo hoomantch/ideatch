@@ -178,4 +178,7 @@ Write-Host "  - Type a request like: create a new project named MyApp in D:\Proj
 Write-Host "  - or invoke the skill: @new-project"
 Write-Host ""
 Write-Host "Run the script directly:"
-Write-Host "  powershell -ExecutionPolicy Bypass -File `"$Destination\scripts\new-project.ps1`" -Name MyApp -Location `"D:\Projects`""
+$scriptHost = "pwsh"
+if ($PSVersionTable.PSEdition -eq "Desktop") { $scriptHost = "powershell" }
+$generatorPath = Join-Path (Join-Path $Destination "scripts") "new-project.ps1"
+Write-Host "  $scriptHost -NoProfile -File `"$generatorPath`" -Name MyApp -Location `"$HOME/Projects`""

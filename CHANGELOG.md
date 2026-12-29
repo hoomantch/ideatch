@@ -6,6 +6,9 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
+- Clarify optional agent delegation, capability detection, coordinator accountability, conflict handling, and sequential fallback.
+- Strengthen context-limited model workflows and honest fallback when shell, browser, editing, or test capabilities are unavailable.
+
 - Add lifecycle guidance for resuming projects, reconciling handoffs with repository evidence, updating only durable project state, and handling changed requirements.
 - Connect milestone completion, continuous QA, release readiness, rollback, and maintenance to observable evidence and explicit authorization.
 - Add requirement-first platform and technology planning, including local/hosted/hybrid delivery decisions.

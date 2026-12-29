@@ -107,7 +107,7 @@ Ask for approval before writing project files unless the user has clearly author
 
 For each task:
 
-1. Read the relevant project instructions and current handoff; inspect the actual code before planning. For continuation, milestone transitions, changed requirements, or release/maintenance work, load `guides/lifecycle-project-intelligence.md` and reconcile the handoff with current repository evidence.
+1. Read the relevant project instructions and current handoff; inspect the actual code before planning. For continuation, milestone transitions, changed requirements, or release/maintenance work, load `guides/lifecycle-project-intelligence.md` and reconcile the handoff with current repository evidence. If considering delegation or model switching, inspect actual capabilities and load `guides/agent-orchestration.md` or `guides/local-model-optimization.md` only when useful; one accountable coordinator remains the default.
 2. State the expected outcome, scope, assumptions, and acceptance criteria.
 3. Make a concise plan naming the files or components likely to change, risks, and verification method.
 4. Get approval when the change is consequential, ambiguous, destructive, externally visible, or outside the agreed scope. Do not add approval friction for routine work the user has already authorized.

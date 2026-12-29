@@ -51,3 +51,16 @@ Use different models only when there is a concrete benefit, such as independent 
 Delegates must not independently expose secrets, copy sensitive project data into unapproved services, install dependencies, run destructive commands, change permissions, merge, publish, deploy, spend money, or contact third parties without authorization.
 
 The coordinator must disclose uncertainty and partial completion. Delegation does not transfer accountability.
+
+
+## Capability fallback
+
+Before assigning work, confirm that the current environment exposes the required sub-agent, parallel execution, shared-file isolation, and review capabilities. A model name, editor integration, or user statement that agents are configured is not proof that a usable delegation tool is available.
+
+If delegation is unavailable:
+- Keep one agent accountable and work sequentially.
+- Split work into reviewable steps only when that reduces coupling or risk.
+- Use separate fresh-context reviews only when the environment supports them; otherwise perform a focused self-review and state that it is not independent.
+- Ask the user to run a command, provide access, or perform a manual check only when the missing capability blocks safe progress.
+
+If a delegate fails, returns incomplete work, or exceeds its scope, stop integration, inspect any changes already made, and either recover sequentially or ask for direction. Never assume a delegate's tool access, test results, or changes are valid without inspecting them.

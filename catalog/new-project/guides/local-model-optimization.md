@@ -67,3 +67,14 @@ Do not rely on hidden chat history being available to the next model. Put durabl
 ## 7. Optimize by measurement
 
 Track task completion, defect/rework rate, verification pass rate, latency, and token/cost use where available. Optimize the workflow against successful outcomes, not tokens per second alone. A faster model that causes repeated corrections may cost more overall.
+
+
+## Fallback when capabilities are limited
+
+If file editing, shell execution, browser access, or test tools are unavailable, do not pretend to have performed those actions. Continue with the strongest safe work available:
+- Provide a precise patch or step-by-step instruction for the unavailable operation.
+- Mark implementation and verification as pending until evidence is supplied.
+- Avoid proposing an alternative tool that has not been confirmed available.
+- Keep the next requested user action as small and specific as possible.
+
+If context or reasoning reliability is limited, reduce task scope and preserve a handoff containing the exact goal, files, constraints, acceptance criteria, checks, and unresolved issues. Do not remove essential verification to fit a smaller context.

@@ -1,4 +1,4 @@
-name: Windows smoke tests
+name: PowerShell smoke tests
 
 on:
   push:
@@ -12,11 +12,57 @@ permissions:
 
 jobs:
   smoke:
-    runs-on: windows-latest
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            shell: powershell
+            label: Windows PowerShell 5.1
+          - os: windows-latest
+            shell: pwsh
+            label: PowerShell 7 on Windows
+          - os: ubuntu-latest
+            shell: pwsh
+            label: PowerShell 7 on Linux
+          - os: macos-latest
+            shell: pwsh
+            label: PowerShell 7 on macOS
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run smoke tests
+        shell: ${{ matrix.shell }}
+        run: ./tests/smoke.ps1
+
+  script-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -ErrorAction Stop
+      - name: Analyze PowerShell scripts
+        shell: pwsh
+        run: |
+          $results = Invoke-ScriptAnalyzer -Path ./install.ps1, ./catalog/new-project/scripts/new-project.ps1, ./tests/smoke.ps1 -Severity Error
+          if ($results) {
+            $results | Format-Table -AutoSize
+            throw "PSScriptAnalyzer reported errors."
+          }
+
+  markdown-links:
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run PowerShell 5.1 smoke tests
-        shell: powershell
-        run: .\tests\smoke.ps1
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --verbose --no-progress README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md catalog/new-project/SKILL.md catalog/new-project/guides/README.md archive/legacy-v2/REFERENSI-QWEN.md

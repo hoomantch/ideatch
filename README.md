@@ -1,6 +1,6 @@
 # New Project Kit
 
-[![Windows smoke tests](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
+[![PowerShell CI](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Skill package](https://img.shields.io/badge/skill%20package-v12-blue)](catalog/index.json)
 
@@ -138,12 +138,19 @@ The agent should keep these documents concise and update only what changed. Do n
 
 ## Run the generator directly
 
-After installation:
+After installation, run the command for your platform.
+
+Windows PowerShell 5.1:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.config\opencode\skills\new-project\scripts\new-project.ps1" -Name "ShopApp" -Location "D:\Projects"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\\.config\\opencode\\skills\\new-project\\scripts\\new-project.ps1" -Name "ShopApp" -Location "D:\\Projects"
 ```
 
+PowerShell 7 (Windows, macOS, or Linux):
+
+```powershell
+pwsh -NoProfile -File "$HOME/.config/opencode/skills/new-project/scripts/new-project.ps1" -Name "ShopApp" -Location "$HOME/Projects"
+```
 The generator does **not** initialize Git by default.
 
 | Option | Description |

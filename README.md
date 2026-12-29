@@ -2,7 +2,7 @@
 
 [![Windows smoke tests](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skill package](https://img.shields.io/badge/skill%20package-v11-blue)](catalog/index.json)
+[![Skill package](https://img.shields.io/badge/skill%20package-v12-blue)](catalog/index.json)
 
 A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 
@@ -198,7 +198,7 @@ Run the offline smoke tests from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, Git opt-in behavior, and installer coverage. The current CI job targets Windows PowerShell 5.1; cross-platform PowerShell 7 support and deterministic HTTP/cache integration coverage are not yet claimed.
+The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local and HTTP source handling, cache and bundled fallback, Git opt-in behavior, and installer preview plus successful RepoUrl configuration. The current CI job targets Windows PowerShell 5.1; cross-platform PowerShell 7 support and deterministic HTTP/cache integration coverage are not yet claimed.
 
 ## Contributing
 

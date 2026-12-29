@@ -90,13 +90,22 @@ Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 try {
-    $code = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    $code = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-Source", $catalogDir)
     $proj = Join-Path $tempRoot "SmokeApp"
     Check "create project from skill folder source (exit 0)" ($code -eq 0)
     $expected = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md", ".gitignore")
     $allExist = $true
     foreach ($f in $expected) { if (-not (Test-Path -LiteralPath (Join-Path $proj $f))) { $allExist = $false } }
     Check "project contains 5 templates + .gitignore" $allExist
+    Check "Git is not initialized by default" (-not (Test-Path -LiteralPath (Join-Path $proj ".git")))
+
+    if (Get-Command git -ErrorAction SilentlyContinue) {
+        $codeGit = Invoke-Generator @("-Name", "SmokeGit", "-Location", $tempRoot, "-Git", "-Source", $catalogDir)
+        $gitDir = Join-Path (Join-Path $tempRoot "SmokeGit") ".git"
+        Check "explicit -Git initializes a repository" (($codeGit -eq 0) -and (Test-Path -LiteralPath $gitDir))
+    } else {
+        Write-Host "SKIP  explicit -Git test (Git is not installed)" -ForegroundColor Yellow
+    }
 
     $placeholderLeft = $false
     foreach ($t in $templates) {

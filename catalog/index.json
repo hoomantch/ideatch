@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "new-project",
-      "version": "3",
+      "version": "4",
       "files": [
         "SKILL.md",
         "source.txt",
@@ -12,8 +12,14 @@
         "templates/ROADMAP.md",
         "templates/DECISIONS.md",
         "templates/SESSION.md",
-        "templates/gitignore.template"
+        "templates/gitignore.template",
+        "guides/README.md",
+        "guides/project-profiles.md",
+        "guides/architecture-review.md",
+        "guides/quality-assurance.md",
+        "guides/local-model-optimization.md",
+        "guides/benchmarking.md"
       ]
     }
   ]
-}
+}\n

@@ -54,14 +54,15 @@ Ask naturally:
 
 Or invoke `@new-project`.
 
-You can also run the generator directly:
+You can also run the generator directly. It creates the project files without initializing Git by default:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.config\opencode\skills\new-project\scripts\new-project.ps1" -Name "ShopApp" -Location "D:\Projects"
 ```
 
 Options:
-- `-NoGit`: do not initialize Git.
+- `-Git`: explicitly initialize Git and create an initial commit when Git identity is configured. Git is otherwise left untouched.
+- `-NoGit`: deprecated compatibility switch; no longer needed because Git is opt-in.
 - `-Force`: allow template replacement in an existing non-empty project folder. Review existing files first; do not use casually.
 - `-Source "<url-or-folder>"`: choose a remote or local template source.
 

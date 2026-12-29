@@ -2,7 +2,13 @@
 
 All notable changes to the installable New Project Kit package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current package version is **12**.
+This project uses the package version in `catalog/index.json`. The current package version is **13**.
+
+## [13] - 2026-12-29
+
+- Support Windows PowerShell 5.1 and PowerShell 7 on Windows, Linux, and macOS.
+- Expand CI to run the smoke suite across all four runtime/platform combinations.
+- Add PSScriptAnalyzer and offline Markdown link-check jobs.
 
 ## [12] - 2026-12-29
 

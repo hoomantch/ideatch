@@ -6,6 +6,8 @@ Use this checklist when preparing a New Project Kit repository release. The inst
 
 - [ ] Confirm the intended package version in `catalog/index.json`.
 - [ ] Confirm the matching version section and date in `CHANGELOG.md`.
+- [ ] Confirm all installable paths are registered exactly once in `catalog/index.json` and all registered files exist.
+- [ ] Review the v14 manual behavior scenarios (Phases 1–7) and record any known gaps; do not describe them as automated tests.
 - [ ] Confirm the README package-version badge matches the catalog.
 - [ ] Review the complete diff from the previous release; exclude archived files unless the release intentionally changes them.
 - [ ] Run `tests/smoke.ps1` on Windows PowerShell 5.1 and PowerShell 7.
@@ -16,6 +18,7 @@ Use this checklist when preparing a New Project Kit repository release. The inst
   - PSScriptAnalyzer
   - Local Markdown link check
 - [ ] Review known limitations and ensure platform support claims match verified results.
+- [ ] Confirm README feature descriptions and specialist-guide index match the shipped skill.
 
 A queued, skipped, or unavailable platform job is **not** a passing test. Do not describe that platform as CI-verified for the release until the job completes successfully. If a runner outage prevents validation, record the limitation in the release notes and defer the release when cross-platform verification is a release requirement.
 

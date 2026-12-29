@@ -104,6 +104,26 @@ function Read-TemplatesFromDir {
     return $result
 }
 
+function Get-RemoteTemplateText {
+    param([string]$Url)
+
+    $request = [System.Net.HttpWebRequest]::Create($Url)
+    $request.Method = "GET"
+    $request.Timeout = 15000
+    $request.ReadWriteTimeout = 15000
+    $request.UserAgent = "NewProjectKit/11"
+    $response = $null
+    $reader = $null
+    try {
+        $response = $request.GetResponse()
+        $reader = New-Object System.IO.StreamReader($response.GetResponseStream(), [System.Text.Encoding]::UTF8, $true)
+        return $reader.ReadToEnd()
+    } finally {
+        if ($null -ne $reader) { $reader.Dispose() }
+        if ($null -ne $response) { $response.Dispose() }
+    }
+}
+
 function Get-SourceSetting {
     if (-not [string]::IsNullOrWhiteSpace($Source)) {
         return $Source.Trim()
@@ -138,19 +158,13 @@ if ($source -match '^https?://') {
         try {
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
         } catch { }
-        $wc = New-Object System.Net.WebClient
-        $wc.Encoding = [System.Text.Encoding]::UTF8
-        try {
-            foreach ($f in $files) {
-                $url = "$templateBase/$f"
-                $text = [string]($wc.DownloadString($url))
-                if ([string]::IsNullOrWhiteSpace($text)) {
-                    throw "Empty file: $url"
-                }
-                $remote[$f] = $text
+        foreach ($f in $files) {
+            $url = "$templateBase/$f"
+            $text = [string](Get-RemoteTemplateText -Url $url)
+            if ([string]::IsNullOrWhiteSpace($text)) {
+                throw "Empty file: $url"
             }
-        } finally {
-            $wc.Dispose()
+            $remote[$f] = $text
         }
         $ok = $true
     } catch {

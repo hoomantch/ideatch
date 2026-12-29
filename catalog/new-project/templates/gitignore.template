@@ -1,0 +1,27 @@
+# Adjust to your project type. NEVER commit secrets.
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies & build
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+target/
+
+# Local data
+*.db
+*.sqlite
+*.sqlite3
+
+# OS & editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

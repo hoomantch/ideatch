@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "new-project",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "source.txt",
+        "scripts/new-project.ps1",
+        "templates/AGENTS.md",
+        "templates/PROJECT.md",
+        "templates/ROADMAP.md",
+        "templates/DECISIONS.md",
+        "templates/SESSION.md",
+        "templates/gitignore.template"
+      ]
+    }
+  ]
+}

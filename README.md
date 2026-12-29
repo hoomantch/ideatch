@@ -29,7 +29,9 @@ pwsh -NoProfile -File ./install.ps1
 By default, the skill is installed to:
 
 ```text
-%USERPROFILE%\.config\opencode\skills\new-project
+Windows: `%USERPROFILE%\.config\opencode\skills\new-project`
+
+macOS/Linux: `$HOME/.config/opencode/skills/new-project`
 ```
 
 To install somewhere else:
@@ -151,6 +153,7 @@ PowerShell 7 (Windows, macOS, or Linux):
 ```powershell
 pwsh -NoProfile -File "$HOME/.config/opencode/skills/new-project/scripts/new-project.ps1" -Name "ShopApp" -Location "$HOME/Projects"
 ```
+
 The generator does **not** initialize Git by default.
 
 | Option | Description |

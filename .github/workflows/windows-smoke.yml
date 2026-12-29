@@ -49,7 +49,10 @@ jobs:
       - name: Analyze PowerShell scripts
         shell: pwsh
         run: |
-          $results = Invoke-ScriptAnalyzer -Path ./install.ps1, ./catalog/new-project/scripts/new-project.ps1, ./tests/smoke.ps1 -Severity Error
+          $scriptPaths = @("./install.ps1", "./catalog/new-project/scripts/new-project.ps1", "./tests/smoke.ps1")
+          $results = foreach ($scriptPath in $scriptPaths) {
+            Invoke-ScriptAnalyzer -Path $scriptPath -Severity Error
+          }
           if ($results) {
             $results | Format-Table -AutoSize
             throw "PSScriptAnalyzer reported errors."

@@ -57,20 +57,26 @@ foreach ($rel in @("install.ps1", "catalog\new-project\scripts\new-project.ps1",
 
 # 2. catalog/index.json is valid and every listed file exists --------------------
 $indexOk = $false
+$packageVersion = ""
+$noDuplicateFiles = $false
 try {
     $index = Get-Content -LiteralPath (Join-Path (Join-Path $root "catalog") "index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
     $skillName = [string]$index.skills[0].name
+    $packageVersion = [string]$index.skills[0].version
+    $listedFiles = @($index.skills[0].files)
+    $uniqueFiles = @($listedFiles | Select-Object -Unique)
+    $noDuplicateFiles = ($listedFiles.Count -eq $uniqueFiles.Count)
     $missing = @()
 $skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
         if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
-    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0)
+    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "14")
 } catch {
     $indexOk = $false
 }
-Check "catalog/index.json valid and all listed files exist" $indexOk
-$guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md")
+Check "catalog/index.json valid, v14, unique, and all listed files exist" $indexOk
+$guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md", "guides/adaptive-discovery.md", "guides/outcome-driven-planning.md", "guides/platform-dependency-planning.md", "guides/lifecycle-project-intelligence.md", "guides/profiles/README.md", "guides/profiles/game.md", "guides/profiles/website-content.md", "guides/profiles/web-app-saas.md", "guides/profiles/commerce-operations.md", "guides/profiles/desktop-mobile.md", "guides/profiles/automation-backend.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $catalogDir ($f.Replace("/", [System.IO.Path]::DirectorySeparatorChar))))) { $guidesOk = $false }
@@ -85,10 +91,16 @@ foreach ($doc in $communityDocs) {
 Check "open-source contribution and policy documents exist" $communityDocsOk
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
 $referencesAllGuides = $true
-foreach ($guide in @("agent-orchestration.md", "project-intelligence.md", "continuous-improvement.md")) {
+foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "platform-dependency-planning.md", "lifecycle-project-intelligence.md", "quality-assurance.md", "agent-orchestration.md", "local-model-optimization.md")) {
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
 }
-Check "core skill references the new optional guides" $referencesAllGuides
+Check "core skill references the v14 workflow guides" $referencesAllGuides
+$scenarioDocsOk = $true
+foreach ($phase in 1..7) {
+    $scenarioPath = Join-Path (Join-Path $root "docs/v14") ("PHASE" + $phase + "_SCENARIOS.md")
+    if (-not (Test-Path -LiteralPath $scenarioPath)) { $scenarioDocsOk = $false }
+}
+Check "v14 manual behavior scenario documents exist" $scenarioDocsOk
 $indonesianTriggers = @("buat proyek baru", "buat project baru", "mulai proyek", "mulai project", "bikin project", "inisialisasi proyek", "siapkan project")
 $indonesianTriggersOk = $true
 foreach ($phrase in $indonesianTriggers) {

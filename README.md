@@ -24,7 +24,7 @@ The kit is designed to work with local and hosted models. It does not assume a p
 | `catalog/new-project/source.txt` | Canonical raw template source |
 | `catalog/index.json` | OpenCode HTTP catalog |
 | `install.ps1` | Local skill installer/updater |
-| `tests/smoke.ps1` | Offline generator and catalog smoke tests |
+| `tests/smoke.ps1` | Offline catalog, installer, and generator smoke tests |
 | `arsip/` | Historical editions for reference |
 
 ## Requirements

@@ -95,7 +95,11 @@ function Read-TemplatesFromDir {
         if (-not (Test-Path -LiteralPath $p)) {
             throw "Template not found: $p"
         }
-        $result[$f] = [string](Get-Content -LiteralPath $p -Raw -Encoding UTF8)
+        $content = [string](Get-Content -LiteralPath $p -Raw -Encoding UTF8)
+        if ([string]::IsNullOrWhiteSpace($content)) {
+            throw "Template is empty: $p"
+        }
+        $result[$f] = $content
     }
     return $result
 }

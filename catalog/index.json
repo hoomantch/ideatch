@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "new-project",
-      "version": "13",
+      "version": "14",
       "files": [
         "SKILL.md",
         "source.txt",
@@ -21,7 +21,8 @@
         "guides/benchmarking.md",
         "guides/agent-orchestration.md",
         "guides/project-intelligence.md",
-        "guides/continuous-improvement.md"
+        "guides/continuous-improvement.md",
+        "guides/adaptive-discovery.md"
       ]
     }
   ]

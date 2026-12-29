@@ -42,17 +42,29 @@ The generator supports Windows PowerShell 5.1 on Windows and PowerShell 7 on Win
 - Report the exact output path and files created. Do not claim setup succeeded unless the script exits successfully.
 - If the target folder already contains user files, do not overwrite them without explicit approval.
 
-## 2. Understand and classify the project
+## 2. Understand the request before treating it as a project
 
-Before choosing a workflow, inspect the request and classify:
+First classify the user's intent:
 
-1. **Project type:** application, website, API, game, automation, library, research, writing, design, or other.
-2. **Complexity:** small (single-purpose, few components), medium (multiple features/integrations), or large (multiple subsystems, users, services, or deployment environments).
-3. **Risk:** low, medium, or high based on data loss, security, privacy, money, safety, availability, and irreversible operations.
-4. **Constraints:** platform, budget, existing stack, deadlines, accessibility, offline use, and available tools.
-5. **Uncertainty:** identify assumptions that could materially change architecture or scope.
+- **Actual project:** they intend to create, build, plan, or change it.
+- **General inquiry:** answer the question; do not silently start project discovery.
+- **Hypothetical/example:** discuss the scenario without treating it as the user's project or saving it as a requirement.
+- **Continuation:** use the established project's current source of truth.
+- **Ambiguous:** ask one brief intent question only when the distinction changes the next action.
 
-Ask only the questions that block a good decision. Offer sensible defaults and allow the user to defer non-critical choices.
+Examples and hypothetical scenarios become real project requirements only when the user explicitly adopts them.
+
+For an actual project or meaningful continuation, build a compact understanding of:
+1. Product/domain type (which may be mixed).
+2. Intended users, problem, desired outcome, and primary workflows.
+3. Capabilities (such as accounts, payments, inventory, offline, sync, multiplayer, analytics, AI, or integrations).
+4. Delivery platform (web, desktop, mobile, backend/server, or multi-platform).
+5. Complexity, risk, constraints, existing environment, and current lifecycle stage.
+
+Keep product type, capabilities, and delivery platform as separate dimensions. Do not prescribe a stack from a category label alone.
+
+Load `guides/adaptive-discovery.md` for evidence states, next-best-question selection, discovery exit conditions, and outcome alignment. Ask only questions whose answers could materially change the outcome, scope, platform, architecture, risk, cost, or next action. Prefer one important question at a time; offer a recommended default and a "not sure—recommend for me" path. Proceed with visible, reversible assumptions when safe.
+
 
 ## 3. Select an adaptive workflow
 

@@ -2,7 +2,7 @@
 
 [![PowerShell CI](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skill package](https://img.shields.io/badge/skill%20package-v13-blue)](catalog/index.json)
+[![Skill package](https://img.shields.io/badge/skill%20package-v14-blue)](catalog/index.json)
 
 A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 

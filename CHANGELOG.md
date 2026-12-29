@@ -2,7 +2,7 @@
 
 All notable changes to the installable New Project Kit package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current package version is **13**.
+This project uses the package version in `catalog/index.json`. The current package version is **14**.
 
 ## [Unreleased]
 

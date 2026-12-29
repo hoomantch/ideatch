@@ -179,6 +179,15 @@ try {
     $whatIfCode = $LASTEXITCODE
     Check "installer -WhatIf previews without creating destination" (($whatIfCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfDest)))
 
+    $whatIfRepoUrl = "https://raw.githubusercontent.com/example/project/main/catalog/new-project"
+    $whatIfRepoDest = Join-Path $tempRoot "whatif-repourl-skill"
+    $sourceFile = Join-Path $catalogDir "source.txt"
+    $sourceBefore = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl $whatIfRepoUrl -Destination $whatIfRepoDest -WhatIf 2>$null | Out-Null
+    $whatIfRepoCode = $LASTEXITCODE
+    $sourceAfter = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
+    Check "installer -WhatIf leaves RepoUrl source and destination unchanged" (($whatIfRepoCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfRepoDest)) -and ($sourceBefore -ceq $sourceAfter))
+
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE

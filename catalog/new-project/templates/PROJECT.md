@@ -5,7 +5,9 @@
 - **Status:** DRAFT / APPROVED
 - **Date:** <YYYY-MM-DD>
 - **Working language:** <language>
-- **Project type:** <application / game / API / automation / research / other>
+- **Project type / profile(s):** <web / backend / desktop / mobile / game / CLI / automation / library / research / other>
+- **Complexity / risk:** <small|medium|large> / <low|medium|high>
+- **Delivery target:** <prototype / MVP / production / internal tool>
 - **One-line outcome:** <who needs what outcome and why>
 
 ## Problem and users

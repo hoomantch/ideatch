@@ -234,7 +234,7 @@ if (-not $NoGit) {
         if (-not (Test-Path -LiteralPath (Join-Path $projectDir ".git"))) {
             & git -C $projectDir init | Out-Null
         }
-        & git -C $projectDir add -A
+        & git -C $projectDir add -- AGENTS.md PROJECT.md ROADMAP.md DECISIONS.md SESSION.md .gitignore\n        if ($LASTEXITCODE -ne 0) { throw "Git staging failed (exit code $LASTEXITCODE)." }
 
         $userName = (& git config user.name) 2>$null
         $userEmail = (& git config user.email) 2>$null

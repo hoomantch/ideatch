@@ -101,7 +101,7 @@ Run the offline smoke tests:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-These tests exercise catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, and local source handling.
+These tests exercise catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, and installer coverage.
 
 ## License
 

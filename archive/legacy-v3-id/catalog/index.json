@@ -1,0 +1,19 @@
+{
+  "skills": [
+    {
+      "name": "buat-proyek",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "source.txt",
+        "scripts/buat-proyek.ps1",
+        "templates/AGENTS.md",
+        "templates/PROJECT.md",
+        "templates/ROADMAP.md",
+        "templates/KEPUTUSAN.md",
+        "templates/SESI.md",
+        "templates/gitignore.template"
+      ]
+    }
+  ]
+}

@@ -12,12 +12,18 @@ New Project Kit helps an agent turn an idea into a structured, maintainable proj
 
 ### 1. Install the skill
 
-Requirements: **Windows PowerShell 5.1 or later**. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
+Requirements: **Windows PowerShell 5.1** on Windows, or **PowerShell 7** on Windows, macOS, or Linux. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
 
 ```powershell
 git clone https://github.com/hoomantch/new-project-kit.git
 cd new-project-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+On macOS or Linux (and with PowerShell 7 on Windows), run:
+
+```powershell
+pwsh -NoProfile -File ./install.ps1
 ```
 
 By default, the skill is installed to:
@@ -199,7 +205,7 @@ Run the offline smoke tests from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local and HTTP source handling, cache and bundled fallback, Git opt-in behavior, and installer preview plus successful RepoUrl configuration. The current CI job targets Windows PowerShell 5.1; cross-platform PowerShell 7 support and deterministic HTTP/cache integration coverage are not yet claimed.
+GitHub Actions runs the smoke suite on Windows PowerShell 5.1 and PowerShell 7 on Windows, Linux, and macOS. Separate jobs run PSScriptAnalyzer and check local Markdown links. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local and HTTP source handling, cache and bundled fallback, Git opt-in behavior, and installer preview plus successful RepoUrl configuration. The HTTP download test uses a local loopback server and does not depend on an external service.
 
 ## Contributing
 
@@ -208,7 +214,7 @@ When changing the active skill:
 1. Edit the canonical files under `catalog/new-project/`.
 2. Update `catalog/index.json` when the installable package contents or package version changes.
 3. Keep paths and file names lowercase and kebab-case where practical; preserve established runtime paths unless all references and tests are updated together.
-4. Run `tests/smoke.ps1` on Windows PowerShell 5.1.
+4. Run `tests/smoke.ps1` on Windows PowerShell 5.1 and PowerShell 7.
 5. Review the diff for stale links, duplicate documentation, and unintended changes to generated projects.
 
 ## License

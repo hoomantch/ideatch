@@ -1,96 +1,129 @@
 ---
 name: New Project
-description: Create a new project with a lightweight development workflow (plan first, failing test first, fresh verification evidence, file-based memory) and download project templates from GitHub. Use when the user wants to create a new project, start a project, bootstrap a project, scaffold a repository, or asks for project templates (AGENTS.md, PROJECT.md, ROADMAP.md, DECISIONS.md, SESSION.md) — for example "new project", "buat proyek baru", "mulai proyek".
+description: Bootstrap a project with an adaptive, model-agnostic development workflow, reusable project memory, risk-based planning, and evidence-based quality checks. Use when creating, starting, scaffolding, or initializing a project.
 ---
 
 # Skill: New Project
 
-This skill creates a new project folder from templates downloaded from a GitHub repository (with
-cache + local fallback), then (if the user wants) guides the project through kickoff until it is
-ready for its first task.
+Create a project from the included templates, then guide it from an idea to a verified first milestone. Keep the process proportional to the project's size and risk.
+
+## Operating principles
+
+- **User intent wins.** Preserve explicit requirements and ask before making consequential assumptions.
+- **Adapt, don't over-process.** Choose the lightest workflow that safely achieves the goal.
+- **Evidence over claims.** A task is complete only when its acceptance criteria and verification evidence are recorded.
+- **Model-agnostic.** Do not assume a specific model, context size, provider, reasoning mode, or tool capability.
+- **Small reversible steps.** Prefer changes that are easy to inspect, test, and undo.
+- **No invented capabilities.** Check the actual tools, commands, files, and environment available in this session.
 
 ## Language
 
-- This skill and its templates are written in English so any user or AI can read them.
-- The language used inside a new project is free: default to the language the user writes in
-  (for example Bahasa Indonesia) for replies, filled documents, and UI copy. File names stay in
-  English (`PROJECT.md`, `ROADMAP.md`, ...). Confirm the project working language at kickoff and
-  record it in `PROJECT.md`; when unsure, follow the user's language.
-- Code identifiers, commands, and commit messages follow the project convention (default English).
+Use the user's language for conversation and project documents unless they request otherwise. Keep file names and code identifiers aligned with project conventions. Record the working language in `PROJECT.md`.
 
-## 1. Create the project folder
+## 1. Create the project
 
-- Make sure you have a **project name**. If the user has not given one, ask first.
-- **Location** defaults to the current working directory; ask only if needed.
-- Run the script inside this skill folder (paths are relative to `SKILL.md`):
+- Ask for a project name if it is missing. Location defaults to the current directory; ask only when necessary.
+- Run `scripts/new-project.ps1` from this skill folder. Use `-NoGit` only when requested.
+- Report the exact output path and files created. Do not claim setup succeeded unless the script exits successfully.
+- If the target folder already contains user files, do not overwrite them without explicit approval.
 
-```
-powershell -ExecutionPolicy Bypass -File "<skill-folder>/scripts/new-project.ps1" -Name "<Name>" -Location "<Location>"
-```
+## 2. Understand and classify the project
 
-- Add `-NoGit` only if the user does not want a git repo.
-- The script will: download templates from GitHub using `source.txt` (or cache/local templates when
-  offline), create the project folder, copy the 5 templates + `.gitignore`, replace `<Project Name>`,
-  and make the initial commit when git is available.
-- Do not copy the templates by hand. Report the resulting folder and the files created.
+Before choosing a workflow, inspect the request and classify:
 
-## 2. Fill in the project (keep it short — offer first, no bureaucracy)
+1. **Project type:** application, website, API, game, automation, library, research, writing, design, or other.
+2. **Complexity:** small (single-purpose, few components), medium (multiple features/integrations), or large (multiple subsystems, users, services, or deployment environments).
+3. **Risk:** low, medium, or high based on data loss, security, privacy, money, safety, availability, and irreversible operations.
+4. **Constraints:** platform, budget, existing stack, deadlines, accessibility, offline use, and available tools.
+5. **Uncertainty:** identify assumptions that could materially change architecture or scope.
 
-After the folder exists, offer to continue with Phase 1. If the user agrees, go in order and
-**ask for approval before writing or changing any file**:
+Ask only the questions that block a good decision. Offer sensible defaults and allow the user to defer non-critical choices.
 
-1. **Definition** — ask at most 8 key things (problem, users, measurable success criteria, MVP of at
-   most 5 features, out of scope, stack/versions, working language). Then fill in `PROJECT.md`.
-   For each feature, write the main behavior as "When … then …" plus important edge cases.
-2. **Decisions** — record key stack/architecture choices and clarification answers in
-   `DECISIONS.md`. Check library versions against official documentation; mark "TO VERIFY" when unsure.
-3. **Foundation** — define the Install/Run/Test/Lint commands and write them in the
-   "Project Commands" section of `AGENTS.md`; build the thinnest thing that actually works
-   (walking skeleton) + verify it.
-4. **Roadmap** — break the MVP into S-sized tasks in `ROADMAP.md`: one session, at most 2–3 files,
-   at most ~200 lines changed, each with acceptance criteria and a verification command.
-5. **First task** — start the task cycle in section 3 only after the user agrees.
+## 3. Select an adaptive workflow
 
-For small projects, one page per document is enough. Do not add documents the user did not ask for.
+| Profile | Use when | Minimum process |
+|---|---|---|
+| Quick | Small, low-risk task or prototype | Clarify outcome → implement → verify → summarize |
+| Standard | Typical project or feature | Explore → plan → acceptance criteria → test/check → implement → verify → update memory |
+| Critical | Security-sensitive, data-sensitive, financial, safety, or hard-to-reverse work | Standard + threat/risk review, explicit approval gates, backup/rollback plan, independent verification where possible |
 
-For non-code projects (writing, research, design, documentation), keep the same files and cycle but
-replace automated tests with a reproducible check (build, link check, spellcheck, checklist) and
-still show the evidence.
+The profile is a default, not a rigid rule. Increase rigor when risk rises; reduce ceremony when it adds no value. Explain the selected profile briefly when it materially affects the work.
 
-## 3. Core rules while working on a task (local model Qwen3.5-35B-A3B)
+## 4. Kickoff and project definition
 
-- **One task = one chat session.** Take one task from `ROADMAP.md` (TODO → IN PROGRESS).
-- Required order: **explore the code first** (read-only, read real files/functions) → **plan**
-  (exact files, symbol names, at most 10 steps, risks, verification command) → **wait for approval**
-  → **failing test first** (for features/bugs) → code → **fresh verification** → commit → update
-  `ROADMAP.md` / `SESSION.md` / `DECISIONS.md`.
-- **Fresh evidence:** never claim "done / tested / works" without re-running the verification
-  command after the last change and showing the output + exit code. If the agent can run commands,
-  run them itself.
-- **2-attempt limit:** when the same error fails twice → stop, write 2–3 hypotheses and how to test
-  them, ask the human for direction.
-- **Keep context small:** read only the files needed for the task; never dump the whole repo or huge
-  logs into the chat; when context feels full, write `SESSION.md` and continue in a new chat.
-- Do not change files outside the task, do not add dependencies, do not delete/weaken/change tests
-  to make code pass, and never write secrets into code or chat.
-- **End of session:** rewrite `SESSION.md` (results, verification evidence, what was tried and
-  failed, 3 key facts, next steps), then start a new chat for the next task.
-- **Start of a new session:** read `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, `SESSION.md`.
+After creating the folder, offer to continue with kickoff. If accepted:
 
-## 4. Template source & troubleshooting
+1. Define the problem, users, desired outcome, and measurable success criteria in `PROJECT.md`.
+2. Separate MVP requirements from out-of-scope ideas. Avoid arbitrary feature limits; keep the MVP as small as needed to validate the goal.
+3. Compare viable technology choices only where the choice matters. Evaluate fit, complexity, ecosystem, maintenance, performance, portability, and cost. Verify current versions from official sources when web access is available; otherwise mark them `TO VERIFY`.
+4. Record consequential decisions and rejected alternatives in `DECISIONS.md`.
+5. Build the smallest end-to-end working foundation (walking skeleton) and verify it.
+6. Create a roadmap of independently verifiable tasks.
 
-- Primary source: `source.txt` in this skill folder (raw GitHub URL of the skill folder, e.g.
-  `https://raw.githubusercontent.com/<user>/<repo>/main/catalog/new-project`).
-- If `source.txt` is empty/placeholder, or the download fails → the script uses the cache
-  (`cache/templates/`) then the local templates (`templates/`).
-- Manual override: pass `-Source "<url-or-folder>"` to the script (skill folder or its `templates`
-  folder, or a local folder).
-- Do not modify the `templates/` folder while creating a project; change them in the GitHub repo and
-  bump `version` in `catalog/index.json`.
+Ask for approval before writing project files unless the user has clearly authorized implementation.
 
-## 5. When all MVP tasks are done
+## 5. Task cycle
 
-1. Run the full test suite and the main flow from the README (clean environment if possible).
-2. Ask the user if they want an independent review in a fresh chat: read `PROJECT.md`, `ROADMAP.md`,
-   the diff, and the test output; hunt for bugs/regressions; read-only.
-3. Update `README.md`, `SESSION.md`, `DECISIONS.md`; tag a release only if the user asks.
+For each task:
+
+1. Read the relevant project instructions and current handoff; inspect the actual code before planning.
+2. State the expected outcome, scope, assumptions, and acceptance criteria.
+3. Make a concise plan naming the files or components likely to change, risks, and verification method.
+4. Get approval when the change is consequential, ambiguous, destructive, externally visible, or outside the agreed scope. Do not add approval friction for routine work the user has already authorized.
+5. For a bug or behavior change, add or identify a test/reproduction before implementation when practical. For exploratory spikes, document that the work is exploratory.
+6. Implement the smallest coherent change. Avoid unrelated refactors and dependencies.
+7. Run the most relevant checks after the final edit. Run broader checks when risk or scope warrants it.
+8. Review the diff for regressions, security/privacy issues, maintainability, and unintended scope.
+9. Update the roadmap and handoff with actual results and evidence.
+
+Task size is determined by coupling and risk, not a fixed file or line count. Split work when it cannot be understood, reviewed, and verified as one coherent unit.
+
+## 6. Quality and verification
+
+Choose checks appropriate to the project:
+
+- Code: tests, type checks, lint, build, and critical-path smoke tests.
+- Web/API: input validation, error paths, auth boundaries, API contracts, and dependency checks.
+- Games/UI: core loop, state transitions, input, layout/responsiveness, performance, and accessibility where applicable.
+- Data/automation: fixtures, idempotency, retries, malformed input, and safe handling of real data.
+- Research/writing: source quality, citations, consistency, factual review, and editorial checklist.
+- Design: requirements coverage, contrast/readability, responsive states, and handoff completeness.
+
+Never weaken tests or hide failures to make a task appear complete. If a check cannot be run, say why and state what remains unverified. Distinguish clearly between automated verification and manual review.
+
+## 7. Model and context adaptation
+
+Adapt output and task decomposition to the agent actually in use:
+
+- For limited-context or less reliable models: use smaller tasks, explicit file references, short instructions, concrete acceptance criteria, and frequent checkpoints.
+- For stronger models: allow broader analysis when useful, but retain scope control and verification.
+- Avoid repeatedly loading entire repositories or duplicating long project documents in chat.
+- Use tools for deterministic inspection and tests rather than asking the model to infer their results.
+- Never prescribe fixed token budgets, sampling settings, or model-specific behavior unless the user explicitly requests a tested configuration.
+
+## 8. Project memory and handoff
+
+- `PROJECT.md`: stable goals, users, constraints, scope, and success criteria.
+- `ROADMAP.md`: current tasks, acceptance criteria, status, blockers, and verification.
+- `DECISIONS.md`: durable decisions and rationale; do not record every minor choice.
+- `SESSION.md`: current state, changed files, checks and results, blockers, and next action.
+- `AGENTS.md`: operating rules and verified project commands.
+
+Keep memory concise, current, and non-duplicative. Update only the documents affected by the work. Never store secrets or unnecessary personal data.
+
+## 9. Completion and release
+
+A task is done only when:
+- Its acceptance criteria are met.
+- Relevant checks were run after the final change, with results recorded.
+- The diff has been reviewed for unintended changes.
+- Documentation and project memory reflect the actual state.
+
+A release additionally requires the agreed release checks, a clean-enough working tree, documented known issues, and explicit user approval before publishing, tagging, deploying, or other external actions.
+
+## 10. Troubleshooting and template source
+
+- Template source is configured in `source.txt`.
+- On download failure, use a valid cache, then bundled templates. Report which source was used.
+- Use `-Source` to select a URL or local folder.
+- Edit canonical templates in the repository and bump the catalog version when publishing changes.

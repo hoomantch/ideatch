@@ -62,6 +62,12 @@ try {
     $indexOk = $false
 }
 Check "catalog/index.json valid and all listed files exist" $indexOk
+$guideFiles = @("README.md", "guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md")
+$guidesOk = $true
+foreach ($f in $guideFiles) {
+    if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", "\\")))) { $guidesOk = $false }
+}
+Check "catalog includes all specialist guides" $guidesOk
 
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")
@@ -113,6 +119,15 @@ try {
 
     $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "reserved Windows name rejected" ($codeReserved -ne 0)
+
+    $codePathLike = Invoke-Generator @("-Name", "..\\Outside", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "path-like project name rejected" ($codePathLike -ne 0)
+
+    $sentinel = Join-Path $proj "user-notes.txt"
+    [System.IO.File]::WriteAllText($sentinel, "preserve me")
+    $codeExistingProtected = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    $sentinelPreserved = (Test-Path -LiteralPath $sentinel) -and ([System.IO.File]::ReadAllText($sentinel) -eq "preserve me")
+    Check "existing user file preserved when generation is rejected" (($codeExistingProtected -ne 0) -and $sentinelPreserved)
 
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))

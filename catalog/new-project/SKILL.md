@@ -53,6 +53,10 @@ After the folder exists, offer to continue with Phase 1. If the user agrees, go 
 
 For small projects, one page per document is enough. Do not add documents the user did not ask for.
 
+For non-code projects (writing, research, design, documentation), keep the same files and cycle but
+replace automated tests with a reproducible check (build, link check, spellcheck, checklist) and
+still show the evidence.
+
 ## 3. Core rules while working on a task (local model Qwen3.5-35B-A3B)
 
 - **One task = one chat session.** Take one task from `ROADMAP.md` (TODO → IN PROGRESS).
@@ -65,6 +69,8 @@ For small projects, one page per document is enough. Do not add documents the us
   run them itself.
 - **2-attempt limit:** when the same error fails twice → stop, write 2–3 hypotheses and how to test
   them, ask the human for direction.
+- **Keep context small:** read only the files needed for the task; never dump the whole repo or huge
+  logs into the chat; when context feels full, write `SESSION.md` and continue in a new chat.
 - Do not change files outside the task, do not add dependencies, do not delete/weaken/change tests
   to make code pass, and never write secrets into code or chat.
 - **End of session:** rewrite `SESSION.md` (results, verification evidence, what was tried and
@@ -77,6 +83,14 @@ For small projects, one page per document is enough. Do not add documents the us
   `https://raw.githubusercontent.com/<user>/<repo>/main/catalog/new-project`).
 - If `source.txt` is empty/placeholder, or the download fails → the script uses the cache
   (`cache/templates/`) then the local templates (`templates/`).
-- Manual override: pass `-Source "<url-or-folder>"` to the script.
+- Manual override: pass `-Source "<url-or-folder>"` to the script (skill folder or its `templates`
+  folder, or a local folder).
 - Do not modify the `templates/` folder while creating a project; change them in the GitHub repo and
   bump `version` in `catalog/index.json`.
+
+## 5. When all MVP tasks are done
+
+1. Run the full test suite and the main flow from the README (clean environment if possible).
+2. Ask the user if they want an independent review in a fresh chat: read `PROJECT.md`, `ROADMAP.md`,
+   the diff, and the test output; hunt for bugs/regressions; read-only.
+3. Update `README.md`, `SESSION.md`, `DECISIONS.md`; tag a release only if the user asks.

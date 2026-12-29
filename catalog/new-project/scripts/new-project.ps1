@@ -9,7 +9,7 @@
   initializes git with an initial commit.
 
   Template source order:
-    1. -Source (http/https URL or local folder containing templates/)
+    1. -Source (http/https URL or local folder, either the skill folder or its templates folder)
     2. source.txt in the skill folder (raw GitHub URL)
     3. local cache (cache\templates) when the download fails
     4. templates\ in the skill folder (offline fallback)
@@ -27,7 +27,7 @@
   Allow copying templates into an existing folder (templates are overwritten; .gitignore is not).
 
 .PARAMETER Source
-  Override the template source: URL (http/https) to the skill folder or a local folder.
+  Override the template source: URL (http/https) or local folder (skill folder or templates folder).
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name ShopApp -Location "D:\Projects"
@@ -58,6 +58,14 @@ $Name = $Name.Trim()
 $invalidChars = [System.IO.Path]::GetInvalidFileNameChars()
 if ($Name.IndexOfAny($invalidChars) -ge 0) {
     throw "Project name contains invalid characters: $Name"
+}
+if ($Name.EndsWith(".")) {
+    throw "Project name must not end with a dot: $Name"
+}
+$reserved = @("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9")
+$baseName = ($Name -split '\.')[0]
+if ($reserved -contains $baseName.ToUpperInvariant()) {
+    throw "Project name is a reserved Windows device name: $Name"
 }
 
 # --- Skill folder & template list ------------------------------------------
@@ -104,6 +112,11 @@ $sourceLabel = ""
 
 if ($source -match '^https?://') {
     $base = $source.TrimEnd('/')
+    $templateBase = "$base/templates"
+    if ($base -match '/templates$') {
+        $templateBase = $base
+        $base = $base -replace '/templates$', ''
+    }
     $remote = @{}
     $ok = $false
     try {
@@ -114,7 +127,7 @@ if ($source -match '^https?://') {
         $wc.Encoding = [System.Text.Encoding]::UTF8
         try {
             foreach ($f in $files) {
-                $url = "$base/templates/$f"
+                $url = "$templateBase/$f"
                 $text = [string]($wc.DownloadString($url))
                 if ([string]::IsNullOrWhiteSpace($text)) {
                     throw "Empty file: $url"
@@ -154,9 +167,11 @@ if ($source -match '^https?://') {
         }
     }
 } elseif (-not [string]::IsNullOrWhiteSpace($source)) {
-    $dir = $source
-    $sub = Join-Path $dir "templates"
-    if (Test-Path -LiteralPath $sub) { $dir = $sub }
+    $dir = $source.TrimEnd([char[]]@('\', '/'))
+    if ((Split-Path -Leaf $dir) -ne "templates") {
+        $sub = Join-Path $dir "templates"
+        if (Test-Path -LiteralPath $sub) { $dir = $sub }
+    }
     $templates = Read-TemplatesFromDir -Dir $dir
     $sourceLabel = "local folder: $dir"
 }

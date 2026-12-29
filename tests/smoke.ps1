@@ -1,0 +1,129 @@
+<#
+.SYNOPSIS
+  Offline smoke tests for the new-project kit (Windows PowerShell 5.1 compatible).
+
+.DESCRIPTION
+  Validates that PowerShell scripts are ASCII-only, catalog/index.json is valid and every
+  listed file exists, templates contain the <Project Name> placeholder, and the project
+  generator works offline from local templates (creation, placeholder replacement,
+  -Force behavior, .gitignore preservation, invalid name rejection, -Source handling).
+
+.EXAMPLE
+  powershell -ExecutionPolicy Bypass -File .\tests\smoke.ps1
+#>
+$ErrorActionPreference = "Stop"
+
+$root = Split-Path -Parent $PSScriptRoot
+$catalogDir = Join-Path $root "catalog\new-project"
+$generator = Join-Path $catalogDir "scripts\new-project.ps1"
+$failures = 0
+
+function Check {
+    param([string]$Label, [bool]$Condition)
+    if ($Condition) {
+        Write-Host ("PASS  " + $Label) -ForegroundColor Green
+    } else {
+        Write-Host ("FAIL  " + $Label) -ForegroundColor Red
+        $script:failures = $script:failures + 1
+    }
+}
+
+function Invoke-Generator {
+    param([string[]]$Arguments)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File $generator @Arguments 2>$null | Out-Null
+        return $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+}
+
+# 1. Scripts must be ASCII-only (PowerShell 5.1 reads BOM-less scripts as ANSI) --
+foreach ($rel in @("install.ps1", "catalog\new-project\scripts\new-project.ps1", "tests\smoke.ps1")) {
+    $path = Join-Path $root $rel
+    $text = [System.IO.File]::ReadAllText($path, [System.Text.Encoding]::UTF8)
+    Check ("ASCII-only: " + $rel) (-not ($text -match '[^\x00-\x7F]'))
+}
+
+# 2. catalog/index.json is valid and every listed file exists --------------------
+$indexOk = $false
+try {
+    $index = Get-Content -LiteralPath (Join-Path $root "catalog\index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    $skillName = [string]$index.skills[0].name
+    $missing = @()
+    $skillDir = Join-Path $root ("catalog\" + $skillName)
+    foreach ($f in $index.skills[0].files) {
+        if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", "\")))) { $missing += $f }
+    }
+    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0)
+} catch {
+    $indexOk = $false
+}
+Check "catalog/index.json valid and all listed files exist" $indexOk
+
+# 3. Templates exist and contain the placeholder --------------------------------
+$templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")
+foreach ($t in $templates) {
+    $p = Join-Path $catalogDir ("templates\" + $t)
+    $exists = Test-Path -LiteralPath $p
+    $hasPlaceholder = $exists -and ([System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8).Contains("<Project Name>"))
+    Check ("template has placeholder: " + $t) ($exists -and $hasPlaceholder)
+}
+Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $catalogDir "templates\gitignore.template"))
+
+# 4. Generator behavior in a temporary folder ------------------------------------
+$tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
+New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
+try {
+    $code = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    $proj = Join-Path $tempRoot "SmokeApp"
+    Check "create project from skill folder source (exit 0)" ($code -eq 0)
+    $expected = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md", ".gitignore")
+    $allExist = $true
+    foreach ($f in $expected) { if (-not (Test-Path -LiteralPath (Join-Path $proj $f))) { $allExist = $false } }
+    Check "project contains 5 templates + .gitignore" $allExist
+
+    $placeholderLeft = $false
+    foreach ($t in $templates) {
+        $txt = [System.IO.File]::ReadAllText((Join-Path $proj $t), [System.Text.Encoding]::UTF8)
+        if ($txt.Contains("<Project Name>")) { $placeholderLeft = $true }
+    }
+    Check "placeholder <Project Name> replaced" (-not $placeholderLeft)
+
+    $titleOk = $true
+    foreach ($t in $templates) {
+        $first = (Get-Content -LiteralPath (Join-Path $proj $t) -Encoding UTF8 -TotalCount 1)
+        if ($first -notmatch 'SmokeApp') { $titleOk = $false }
+    }
+    Check "project name present in every title" $titleOk
+
+    $bytes = [System.IO.File]::ReadAllBytes((Join-Path $proj "PROJECT.md"))
+    $hasBom = ($bytes.Length -ge 3) -and ($bytes[0] -eq 0xEF) -and ($bytes[1] -eq 0xBB) -and ($bytes[2] -eq 0xBF)
+    Check "output files are UTF-8 without BOM" (-not $hasBom)
+
+    $codeExisting = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "non-empty folder rejected without -Force" ($codeExisting -ne 0)
+
+    Add-Content -LiteralPath (Join-Path $proj ".gitignore") -Value "# keep-me"
+    $codeForce = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir, "-Force")
+    $gi = [System.IO.File]::ReadAllText((Join-Path $proj ".gitignore"), [System.Text.Encoding]::UTF8)
+    Check "-Force overwrites templates and keeps .gitignore" (($codeForce -eq 0) -and $gi.Contains("# keep-me"))
+
+    $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "reserved Windows name rejected" ($codeReserved -ne 0)
+
+    $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
+    Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+} finally {
+    if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
+}
+
+Write-Host ""
+if ($failures -gt 0) {
+    Write-Host ("FAILED: " + $failures + " check(s) failed.") -ForegroundColor Red
+    exit 1
+}
+Write-Host "ALL CHECKS PASSED." -ForegroundColor Green
+exit 0

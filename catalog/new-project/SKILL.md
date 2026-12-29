@@ -1,6 +1,6 @@
 ---
 name: New Project
-description: Bootstrap a project with an adaptive, model-agnostic development workflow, reusable project memory, risk-based planning, and evidence-based quality checks. Use when creating, starting, scaffolding, or initializing a project.
+description: Bootstrap a project with an adaptive, model-agnostic development workflow, reusable project memory, risk-based planning, and evidence-based quality checks. Use when creating, starting, scaffolding, or initializing a project. Also use for Indonesian requests such as "buat proyek baru", "mulai proyek", "bikin project baru", "inisialisasi proyek", or "siapkan project".
 ---
 
 # Skill: New Project
@@ -19,6 +19,19 @@ Create a project from the included templates, then guide it from an idea to a ve
 ## Language
 
 Use the user's language for conversation and project documents unless they request otherwise. Keep file names and code identifiers aligned with project conventions. Record the working language in `PROJECT.md`.
+
+### Discovery phrases
+
+Activate this skill when the user asks to start or create a project, including Indonesian phrases such as:
+
+- "buat proyek baru" / "buat project baru"
+- "mulai proyek" / "mulai project"
+- "bikin proyek" / "bikin project"
+- "inisialisasi proyek" / "inisialisasi project"
+- "siapkan proyek" / "siapkan project"
+- "buatkan kerangka proyek" / "setup project"
+
+These are examples, not an exhaustive keyword list. Match the intent even when the user uses informal spelling or mixes Indonesian and English.
 
 ## 1. Create the project
 

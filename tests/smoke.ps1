@@ -327,6 +327,20 @@ try {
     $sourceAfterInvalidRepoUrl = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     Check "installer rejects malformed RepoUrl without changing source or destination" (($invalidRepoUrlCode -ne 0) -and (-not (Test-Path -LiteralPath $invalidRepoUrlDest)) -and ($sourceBefore -ceq $sourceAfterInvalidRepoUrl))
 
+    $successfulRepoUrl = "https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project"
+    $successfulRepoDest = Join-Path $tempRoot "installed-with-repourl"
+    $sourceBeforeSuccessfulInstall = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
+    try {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl $successfulRepoUrl -Destination $successfulRepoDest 2>$null | Out-Null
+        $successfulRepoCode = $LASTEXITCODE
+        $sourceAfterSuccessfulInstall = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
+        $installedSource = [System.IO.File]::ReadAllText((Join-Path $successfulRepoDest "source.txt"), [System.Text.Encoding]::UTF8)
+        $repoUrlSaved = $sourceAfterSuccessfulInstall.Contains($successfulRepoUrl) -and $installedSource.Contains($successfulRepoUrl)
+        Check "installer -RepoUrl updates source and installs configured source" (($successfulRepoCode -eq 0) -and $repoUrlSaved -and (Test-Path -LiteralPath (Join-Path $successfulRepoDest "SKILL.md")))
+    } finally {
+        [System.IO.File]::WriteAllText($sourceFile, $sourceBeforeSuccessfulInstall, (New-Object System.Text.UTF8Encoding($false)))
+    }
+
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE

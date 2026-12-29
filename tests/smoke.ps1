@@ -132,6 +132,15 @@ try {
 
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+
+    $installDest = Join-Path $tempRoot "installed-skill"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    $installCode = $LASTEXITCODE
+    $installOk = ($installCode -eq 0) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "SKILL.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-profiles.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1"))
+    Check "installer copies skill and optional guides to destination" $installOk
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

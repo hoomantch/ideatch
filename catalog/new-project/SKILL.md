@@ -168,7 +168,11 @@ A release additionally requires a project-specific go/no-go review using `guides
 Load only the guide that materially helps the current decision; do not read every guide by default. The guides are in `guides/`:
 
 - `project-profiles.md` and `profiles/README.md`: shared classification and selective domain modules (load only the relevant profile files).
-- `architecture-review.md`: technology comparison, architecture boundaries, and decision records.\n- `platform-dependency-planning.md`: platform selection, inspect-first environment inventory, and dependency planning.
+- `adaptive-discovery.md`: intent classification, evidence states, and next-best-question selection.
+- `outcome-driven-planning.md`: feature alignment, acceptance criteria, and proportional planning.
+- `lifecycle-project-intelligence.md`: project handoffs, durable state, iteration, release, and maintenance.
+- `architecture-review.md`: technology comparison, architecture boundaries, and decision records.
+- `platform-dependency-planning.md`: platform selection, inspect-first environment inventory, and dependency planning.
 - `quality-assurance.md`: risk-based testing, independent review, and completion evidence.
 - `local-model-optimization.md`: context efficiency and strategies for local or limited models.
 - `benchmarking.md`: reproducible comparison of workflow and model configurations.

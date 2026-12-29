@@ -93,7 +93,11 @@ if ($PSCmdlet.ShouldProcess($Destination, "Install or update the new-project ski
             $previous = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
             foreach ($entry in $previous.files) {
                 if ($null -ne $entry.path -and $null -ne $entry.sha256) {
-                    $previousManaged[[string]$entry.path] = [string]$entry.sha256
+                    $oldRelative = ([string]$entry.path) -replace "\\", "/"
+                    if ([string]::IsNullOrWhiteSpace($oldRelative) -or $oldRelative.StartsWith("/") -or $oldRelative -match '(^|/)\.\.(/|$)' -or $oldRelative -match '^[A-Za-z]:') {
+                        throw "Unsafe path in installer manifest: $($entry.path)"
+                    }
+                    $previousManaged[$oldRelative] = [string]$entry.sha256
                 }
             }
         } catch {

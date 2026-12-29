@@ -2,7 +2,13 @@
 
 All notable changes to the installable New Project Kit package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current package version is **11**.
+This project uses the package version in `catalog/index.json`. The current package version is **12**.
+
+## [12] - 2026-12-29
+
+- Add explicit 15-second connect/read timeout bounds to remote template downloads.
+- Add deterministic local-HTTP coverage for remote downloads and regression tests for cache and bundled-template fallback.
+- Test the successful `install.ps1 -RepoUrl` path and verify both source configuration and installed package output.
 
 ## [11] - 2026-12-29
 

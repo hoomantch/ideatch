@@ -2,7 +2,7 @@
 
 All notable changes to the installable New Project Kit package are documented here.
 
-This project uses the package version in catalog/index.json. The current package version is **14**.
+This project uses the package version in `catalog/index.json`. The current package version is **14**.
 
 ## [Unreleased]
 
@@ -26,7 +26,7 @@ This project uses the package version in catalog/index.json. The current package
 
 - Add explicit 15-second connect/read timeout bounds to remote template downloads.
 - Add deterministic local-HTTP coverage for remote downloads and regression tests for cache and bundled-template fallback.
-- Test the successful install.ps1 -RepoUrl path and verify both source configuration and installed package output.
+- Test the successful `install.ps1 -RepoUrl` path and verify both source configuration and installed package output.
 
 ## [11] - 2026-12-29
 
@@ -37,8 +37,8 @@ This project uses the package version in catalog/index.json. The current package
 ## [10] - 2026-12-29
 
 - Reject empty or whitespace-only local and cached templates before creating or overwriting project files.
-- Validate installer RepoUrl values as absolute HTTP(S) URLs with a host.
-- Improve installer preview safety with -WhatIf, including preservation of existing files and destination contents.
+- Validate installer `RepoUrl` values as absolute HTTP(S) URLs with a host.
+- Improve installer preview safety with `-WhatIf`, including preservation of existing files and destination contents.
 - Keep Git initialization opt-in and protect existing repository metadata and staged changes.
 - Reduce unnecessary project-memory updates for small tasks.
 - Improve adaptive workflow guidance, project intelligence, agent orchestration, and evidence-based continuous improvement.

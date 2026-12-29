@@ -402,8 +402,14 @@ try {
         files = @([pscustomobject]@{ path = "../outside-managed-sentinel.txt"; sha256 = (Get-FileHash -LiteralPath $outsideSentinel -Algorithm SHA256).Hash })
     }
     [System.IO.File]::WriteAllText((Join-Path $unsafeManifestDest ".new-project-kit-manifest.json"), ($unsafeManifest | ConvertTo-Json -Depth 6))
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null
-    $unsafeManifestCode = $LASTEXITCODE
+    $previousUnsafeManifestPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null
+        $unsafeManifestCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousUnsafeManifestPreference
+    }
     $outsideSentinelContent = [System.IO.File]::ReadAllText($outsideSentinel, [System.Text.Encoding]::UTF8)
     Check "installer rejects traversal paths in its manifest" (($unsafeManifestCode -ne 0) -and ($outsideSentinelContent -ceq "must not be touched"))
 } finally {

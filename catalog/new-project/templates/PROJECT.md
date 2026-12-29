@@ -18,16 +18,16 @@
 ## Success criteria
 | ID | Outcome | Measure / evidence |
 |----|---------|--------------------|
-| S1 | <...> | <how success is observed> |
+| O1 | <user or business outcome> | <observable measure or evidence> |
 
 ## Scope
 ### Initial release / MVP
-| ID | Feature or capability | Expected behavior | Priority |
-|----|-----------------------|-------------------|----------|
-| F1 | <...> | When <condition>, then <observable result> | MUST |
+| ID | Feature or capability | Outcome link | Expected behavior | Priority |
+|----|-----------------------|--------------|-------------------|----------|
+| F1 | <...> | O1 | When <condition>, then <observable result> | MUST |
 
-### Out of scope
-- <...>
+### Out of scope / deferred
+- <Idea or capability intentionally excluded, with brief reason if useful>
 
 ## Constraints and requirements
 - **Platforms / environment:** <OS, devices, browsers, runtime>

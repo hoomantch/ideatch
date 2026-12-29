@@ -9,14 +9,14 @@
 - **Progress:** <done> / <total>
 
 ## Milestones
-| ID | Outcome | Exit criteria | Status |
-|----|---------|---------------|--------|
-| M1 | <...> | <observable result> | TODO |
+| ID | Outcome / requirement | Exit criteria | Status |
+|----|----------------------|---------------|--------|
+| M1 | <O1 or user-visible outcome> | <observable result> | TODO |
 
 ## Task board
-| ID | Milestone | Task / outcome | Acceptance criteria | Verification | Risk | Status |
-|----|-----------|----------------|---------------------|--------------|------|--------|
-| T1 | M1 | <one coherent outcome> | <observable pass condition> | <command or checklist> | LOW | TODO |
+| ID | Milestone | Outcome link | Task / outcome | Acceptance criteria | Verification | Risk | Status |
+|----|-----------|--------------|----------------|---------------------|--------------|------|--------|
+| T1 | M1 | O1 | <one coherent outcome> | <observable pass condition> | <command or checklist> | LOW | TODO |
 
 Status: TODO / IN PROGRESS / BLOCKED / DONE. Keep only genuinely active work IN PROGRESS.
 

@@ -59,8 +59,11 @@ $invalidChars = [System.IO.Path]::GetInvalidFileNameChars()
 if ($Name.IndexOfAny($invalidChars) -ge 0) {
     throw "Project name contains invalid characters: $Name"
 }
-if ($Name.EndsWith(".")) {
-    throw "Project name must not end with a dot: $Name"
+if ($Name.EndsWith(".") -or $Name.EndsWith(" ")) {
+    throw "Project name must not end with a dot or space: $Name"
+}
+if ($Name -match "[\\/]") {
+    throw "Project name must be a single folder name, not a path: $Name"
 }
 $reserved = @("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9")
 $baseName = ($Name -split '\.')[0]
@@ -188,6 +191,7 @@ if (-not (Test-Path -LiteralPath $Location)) {
 $locationFull = (Resolve-Path -LiteralPath $Location).Path
 $projectDir = Join-Path $locationFull $Name
 
+$createdProjectFolder = $false
 if (Test-Path -LiteralPath $projectDir) {
     $isFolder = (Get-Item -LiteralPath $projectDir).PSIsContainer
     if (-not $isFolder) {
@@ -200,6 +204,7 @@ if (Test-Path -LiteralPath $projectDir) {
     Write-Host "Folder already exists: $projectDir (templates will be overwritten)" -ForegroundColor Yellow
 } else {
     New-Item -ItemType Directory -Path $projectDir | Out-Null
+    $createdProjectFolder = $true
 }
 
 # --- Copy templates (UTF-8 without BOM, replace the name placeholder) ------
@@ -224,6 +229,9 @@ if (-not (Test-Path -LiteralPath $gitignoreDst)) {
 
 # --- Initialize git (optional) ---------------------------------------------
 if (-not $NoGit) {
+    if (-not $createdProjectFolder) {
+        Write-Host "Existing folder: automatic Git initialization/commit skipped to protect its history and staged changes." -ForegroundColor Yellow
+    } else {
     $gitCmd = Get-Command git -ErrorAction SilentlyContinue
     if (-not $gitCmd) {
         Write-Host ""
@@ -234,7 +242,8 @@ if (-not $NoGit) {
         if (-not (Test-Path -LiteralPath (Join-Path $projectDir ".git"))) {
             & git -C $projectDir init | Out-Null
         }
-        & git -C $projectDir add -A
+        & git -C $projectDir add -- AGENTS.md PROJECT.md ROADMAP.md DECISIONS.md SESSION.md .gitignore
+        if ($LASTEXITCODE -ne 0) { throw "Git staging failed (exit code $LASTEXITCODE)." }
 
         $userName = (& git config user.name) 2>$null
         $userEmail = (& git config user.email) 2>$null
@@ -252,6 +261,7 @@ if (-not $NoGit) {
                 Write-Host "Git repo created + initial commit succeeded." -ForegroundColor Green
             }
         }
+    }
     }
 }
 

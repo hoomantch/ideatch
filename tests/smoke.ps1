@@ -62,6 +62,19 @@ try {
     $indexOk = $false
 }
 Check "catalog/index.json valid and all listed files exist" $indexOk
+$guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md")
+$guidesOk = $true
+foreach ($f in $guideFiles) {
+    if (-not (Test-Path -LiteralPath (Join-Path $catalogDir ($f.Replace("/", [System.IO.Path]::DirectorySeparatorChar))))) { $guidesOk = $false }
+}
+Check "catalog includes all specialist guides" $guidesOk
+Check "repository README exists" (Test-Path -LiteralPath (Join-Path $root "README.md"))
+$skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
+$referencesAllGuides = $true
+foreach ($guide in @("agent-orchestration.md", "project-intelligence.md", "continuous-improvement.md")) {
+    if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
+}
+Check "core skill references the new optional guides" $referencesAllGuides
 
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")
@@ -114,8 +127,29 @@ try {
     $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "reserved Windows name rejected" ($codeReserved -ne 0)
 
+    $codePathLike = Invoke-Generator @("-Name", "..\\Outside", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "path-like project name rejected" ($codePathLike -ne 0)
+
+    $sentinel = Join-Path $proj "user-notes.txt"
+    [System.IO.File]::WriteAllText($sentinel, "preserve me")
+    $codeExistingProtected = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    $sentinelPreserved = (Test-Path -LiteralPath $sentinel) -and ([System.IO.File]::ReadAllText($sentinel) -eq "preserve me")
+    Check "existing user file preserved when generation is rejected" (($codeExistingProtected -ne 0) -and $sentinelPreserved)
+
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+
+    $installDest = Join-Path $tempRoot "installed-skill"
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    $installCode = $LASTEXITCODE
+    $installOk = ($installCode -eq 0) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "SKILL.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-profiles.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\agent-orchestration.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-intelligence.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\continuous-improvement.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1"))
+    Check "installer copies skill and optional guides to destination" $installOk
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

@@ -1,31 +1,44 @@
 # ROADMAP — <Project Name>
 
-> Phase 4; update after every finished task. One task = one session = one testable outcome.
-> Do not start a task that does not satisfy the task rules below.
+> Keep this board current. Prefer user-value slices that can be independently reviewed and verified.
 
-## Progress
-- Done: 0 / <total> tasks · Last updated: <YYYY-MM-DD>
+## Project status
+- **Stage:** DISCOVERY / FOUNDATION / MVP / HARDENING / RELEASE / MAINTENANCE
+- **Workflow profile:** QUICK / STANDARD / CRITICAL
+- **Last updated:** <YYYY-MM-DD>
+- **Progress:** <done> / <total>
 
-## Task List
-| ID | Slice | Task (1 sentence) | Acceptance Criteria | Verification (command) | Status | Commit |
-|----|-------|-------------------|---------------------|------------------------|--------|--------|
-| T1 | S1 | <...> | <...> | `<command>` | TODO | - |
-| T2 | S1 | <...> | <...> | `<command>` | TODO | - |
+## Milestones
+| ID | Outcome | Exit criteria | Status |
+|----|---------|---------------|--------|
+| M1 | <...> | <observable result> | TODO |
 
-Status: `TODO` / `IN PROGRESS` (only one) / `BLOCKED` / `DONE` (passes criteria + fresh evidence + commit).
+## Task board
+| ID | Milestone | Task / outcome | Acceptance criteria | Verification | Risk | Status |
+|----|-----------|----------------|---------------------|--------------|------|--------|
+| T1 | M1 | <one coherent outcome> | <observable pass condition> | <command or checklist> | LOW | TODO |
 
-## Task Rules (check before starting)
-- [ ] Fits in 1 chat session; touches at most 2–3 files; about 150–200 lines changed or fewer
-- [ ] Acceptance criteria are testable and the verification command can be run (not just "check manually")
-- [ ] Related feature/behavior in `PROJECT.md` is clear; no hanging architecture decisions
-- [ ] Required dependencies/decisions exist or are recorded in `DECISIONS.md`
+Status: TODO / IN PROGRESS / BLOCKED / DONE. Keep only genuinely active work IN PROGRESS.
 
-If anything is unchecked → split the task. Prefer vertical slices (user value) and high-risk items first.
+## Task readiness
+Before starting, confirm:
+- [ ] The user value and scope are clear.
+- [ ] Acceptance criteria can be observed.
+- [ ] Dependencies and important decisions are resolved or recorded.
+- [ ] A suitable verification method exists.
+- [ ] Risks and rollback needs are understood.
 
-## Known Issues / Blockers
-| # | Description | Impact | Plan |
-|---|-------------|--------|------|
+Split a task when it is too coupled, risky, or broad to review and verify confidently. Do not split mechanically by file count or line count.
+
+## Verification log
+| Date | Task | Check / method | Result and evidence |
+|------|------|---------------|---------------------|
+| <date> | <ID> | <command/checklist> | <PASS/FAIL, exit code, relevant output> |
+
+## Risks, blockers, and known issues
+| Item | Impact | Mitigation / next action | Owner |
+|------|--------|--------------------------|-------|
 | <...> | <...> | <...> | <...> |
 
-## Ideas for Next Versions (beyond MVP)
-- <...>
+## Deferred ideas
+- <Useful ideas outside the current milestone; do not silently add them to MVP.>

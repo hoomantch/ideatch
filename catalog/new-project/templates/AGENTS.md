@@ -1,49 +1,58 @@
 # AGENT RULES — <Project Name>
 
-> Read automatically by OpenCode / Qwen Code / Codex / Cline. Optimized for the local model Qwen3.5-35B-A3B 4-bit.
-> If your agent uses another filename (`QWEN.md`, `.clinerules`, `CLAUDE.md`), copy this file's content into that name.
+> These instructions are model- and tool-agnostic. Follow the actual capabilities available in the current environment.
 
-## Project Commands (fill during foundation — replace TODO)
-- Install : `TODO`
-- Run     : `TODO`
-- Test    : `TODO`
-- Lint    : `TODO`
+## Project Commands
+- Install: `TODO`
+- Run: `TODO`
+- Test: `TODO`
+- Lint/typecheck/build: `TODO`
 
-## Read First (every new session — never rely on chat memory)
-Order: `PROJECT.md` → `ROADMAP.md` → `DECISIONS.md` → `SESSION.md`.
-If the documents conflict with the human's request, **ask** — do not guess.
+Do not invent commands. Mark unavailable or unverified commands clearly.
 
-## Required Workflow per Task (one task = one session)
-1. **Understand**: restate the task + assumptions. Take one task from `ROADMAP.md` (TODO → IN PROGRESS).
-2. **Explore the code first** (read-only): read the relevant files/functions (only what the task needs); never invent file content.
-3. **Clarify**: if ambiguous and it affects design, ask at most 5 numbered questions + suggested answers.
-4. **Plan first**: exact files, function/symbol names, numbered steps (at most 10), risks, verification command. **Wait for human approval** — unless told "go ahead / langsung kerjakan".
-5. **Failing test first**: for features/bugs, write a test or reproduction script that FAILS, run it, then code. (Exception: text/config/spike — with human permission.) For non-code projects, use a reproducible check (build, link check, spellcheck, checklist) instead.
-6. **Code**: smallest change that makes the test pass. One reply = one file/change. For small files, write the complete code.
-7. **Verify**: re-run the verification command **after the last change**; check the full output, exit code, and failure count.
-8. **Report & memory**: summary, files changed, verification evidence, remaining issues; propose updates to `ROADMAP.md`, `SESSION.md`, `DECISIONS.md`.
+## Read First
+Read `AGENTS.md`, then the relevant parts of `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, and `SESSION.md`. Inspect source files before editing. If instructions conflict with the user's latest explicit request, surface the conflict and ask when the impact is material.
 
-## Limits
-- Change **ONLY** files related to the task. Do not refactor, rename, or format other files.
-- Do not add/replace dependencies, data schemas, environment configuration, or secret files without permission.
-- Never write API keys/secrets in code or chat; use `.env` + `.env.example`.
-- Do not run destructive commands (`rm -rf`, `git reset --hard`, `git push --force`, drop table, delete files) without explicit permission.
-- Never delete, weaken, or change tests to make code pass.
-- Never invent API names, library versions, or tool behavior. Mark "TO VERIFY" and check official documentation.
-- Do not `git add -A` when there are unrecognized files; list the files first.
-- Never edit files outside this project folder without permission.
+## Choose the right level of process
+- **Quick:** small, reversible, low-risk changes. Clarify only what is necessary, implement, run a focused check, summarize.
+- **Standard:** normal features and project work. Explore, plan, define acceptance criteria, test/check, implement, verify, review, update memory.
+- **Critical:** security, privacy, sensitive data, money, safety, production, destructive or hard-to-reverse work. Add risk analysis, backup/rollback, explicit approval, and independent verification where possible.
 
-## Honesty & Verification
-- **NEVER claim "done / tested / works" without fresh verification + output evidence.** If not verified, say "not verified yet".
-- After **2 failed fixes** for the same error: **STOP**. Write 2–3 hypotheses + how to test them, ask the human for direction.
-- Fix the **root cause**, not the symptom (no defensive `try/except`, `sleep`, or `if` without evidence).
-- If context is getting full/messy: propose closing the session, write `SESSION.md`, start a new chat.
+Use the lightest safe process. Do not impose fixed file-count, line-count, token, or session limits. Split work when scope, coupling, or risk makes review and verification difficult.
 
-## Before Release (when all ROADMAP tasks are DONE)
-- Run the full test suite and the main flow from the README; show output + exit codes.
-- Update `README.md`, `SESSION.md`, `DECISIONS.md`; tag a release only with the user's permission.
+## Task workflow
+1. Understand the requested outcome and identify assumptions.
+2. Explore relevant files and existing conventions; never invent repository contents.
+3. Define observable acceptance criteria and a verification method.
+4. Plan the smallest coherent change and identify risks.
+5. Ask before consequential, destructive, ambiguous, or out-of-scope changes. Routine implementation already authorized by the user does not need repeated approval.
+6. Add a failing test or reproducible case before behavior changes when practical. Do not force test-first for docs, design exploration, or cases where no meaningful test exists; use an appropriate checklist instead.
+7. Implement only the agreed scope. Avoid unrelated refactors and new dependencies.
+8. Run relevant checks after the final edit; broaden checks according to risk.
+9. Review the diff and update affected project memory.
+
+## Safety and change control
+- Never expose, commit, or log secrets. Use environment variables and safe example files.
+- Do not run destructive commands, delete user data, overwrite existing work, deploy, publish, or force-push without explicit permission.
+- Inspect Git status before staging. Stage only intended files; do not blindly use `git add -A` in an existing project.
+- Do not change tests merely to silence failures. Explain flaky or unavailable checks.
+- Do not change schemas, dependencies, security boundaries, or deployment configuration without documenting impact and obtaining approval when consequential.
+- Do not edit outside the project directory without permission.
+
+## Verification and honesty
+- Report exact checks run and their outcomes. Include exit codes when available.
+- A successful command is not proof that all behavior is correct; state the scope of verification.
+- Never claim something was tested, built, or deployed unless it actually was.
+- If blocked, report the blocker and the next safe diagnostic step.
+- Fix root causes; do not add speculative retries, sleeps, or broad exception suppression.
+
+## Memory
+- Keep `PROJECT.md` for stable requirements and constraints.
+- Keep `ROADMAP.md` for active work and acceptance criteria.
+- Keep `DECISIONS.md` for consequential decisions only.
+- Rewrite `SESSION.md` as a concise handoff after meaningful work.
+- Update only files whose information changed; avoid duplicating the same facts across documents.
 
 ## Communication
-- Reply in the user's language (default: the language of the request; the project working language is recorded in `PROJECT.md`). Be concise, no fluff.
-- Answer format (translate labels to the user's language): **Summary** → **Changes per file / Plan** → **Verification (command + result)** → **Next steps**.
-- Stay focused on the task. Politely decline requests outside the `ROADMAP.md` scope, or propose them as a new task.
+Reply in the user's language. Be concise and concrete:
+**Outcome → files/areas changed → verification and evidence → remaining risks/next step.**

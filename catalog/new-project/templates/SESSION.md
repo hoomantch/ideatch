@@ -1,53 +1,31 @@
 # SESSION — <Project Name>
 
-> Handoff between sessions. Rewrite this file at the end of every session; a new session must read it first.
-> Do not pile up old notes — keep the current state plus a short history at the bottom.
+> Current handoff, not a diary. Keep only information needed to continue safely.
 
-## Last Session
-- **Session**: #<...> · **Date**: <YYYY-MM-DD>
-- **Task**: <ID> — <title from ROADMAP.md> · **Status**: DONE / IN PROGRESS / BLOCKED
-- **Last commit**: `<hash>` — <message>
-- **Model mode**: thinking / non-thinking · temperature <...>
+## Current state
+- **Date:** <YYYY-MM-DD>
+- **Milestone / task:** <ID and outcome>
+- **Status:** NOT STARTED / IN PROGRESS / BLOCKED / DONE
+- **Last known commit:** <hash or none>
 
-## Session Results
-- **Worked**: <...>
-- **Not done / dropped**: <...>
-- **Files changed**:
-  | File | Short change |
-  |------|--------------|
-  | `<path/file>` | <...> |
+## Outcome and changes
+- <What changed or was learned>
+- **Files:** <paths and purpose>
 
-## Last Verification (run after the last change)
-| Command / method | Result (exit code + summary) |
-|------------------|------------------------------|
-| `<command>` | <PASS / FAIL — exit code ... — summary> |
+## Verification
+| Check | Result | Evidence / limitation |
+|-------|--------|-----------------------|
+| <command or manual check> | PASS / FAIL / NOT RUN | <exit code, output summary, or reason not run> |
 
-## New Decisions
-- <also write to DECISIONS.md if important, with ID K-xxx>
+## Decisions and assumptions
+- <Link decision IDs in DECISIONS.md; list only unresolved assumptions here>
 
-## Tried & Failed (do not repeat)
-- <approach/fix> → <error/result>
+## Blockers and known issues
+- <Issue, impact, and next diagnostic action>
 
-## Remaining Issues
-- <...>
+## Next action
+1. <One concrete next step>
+2. <Relevant files or commands to inspect>
 
-## 3 Key Facts for the Next Session
-1. <...>
-2. <...>
-3. <...>
-
-## Next Steps
-1. Read: `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, `SESSION.md`.
-2. Take the task: **<next ID> — <title>**.
-3. Start from: <file/function/entry point>.
-4. Do not repeat: <what already failed + its error>.
-
-## Next Session Opener Prompt (copy-paste)
-```
-Read AGENTS.md, PROJECT.md, ROADMAP.md, DECISIONS.md, and SESSION.md.
-Do not write code yet. Summarize the project state, the next task, and the files to read first.
-Wait for my approval before changing any file.
-```
-
-## Short History (last 5 lines max)
-- #<...> — <task> — <DONE/BLOCKED> — commit `<hash>`
+## Handoff prompt
+Read AGENTS.md and this handoff. Inspect the relevant project documents and source files before acting. Summarize the current state and propose the next smallest verifiable step; do not assume checks passed unless evidence is recorded.

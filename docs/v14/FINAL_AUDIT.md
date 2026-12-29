@@ -2,7 +2,7 @@
 
 - **Audit scope:** installable package integrity, v13 safety regression protection, documentation consistency, platform support claims, and CI coverage.
 - **Package version:** 14
-- **Status:** Final verification is performed by the CI run attached to the Phase 8 pull request. This document records repository-level checks, not a claim that CI passed before it completes.
+- **Status:** Complete. The Phase 8 pull request passed all five CI checks, and the merged main commit `53d9662a0c7a2e6d32f55443ee03471ed5fd2843` also passed all five checks.
 
 ## 1. Installable package integrity
 
@@ -31,7 +31,7 @@ These scenarios are review aids. They are not automated behavioral tests and do 
 - Preserve the existing installer and generator implementation from the v13 baseline.
 - Preserve the existing offline smoke coverage for file protection, Git opt-in, local/HTTP template sources, cache and bundled fallback, UTF-8 output, invalid names, and installer preview behavior.
 - Extend smoke checks to detect duplicate/missing catalog paths, expected v14 guide modules, scenario-document presence, and package version mismatch.
-- CI remains responsible for executing the smoke suite under supported PowerShell environments.
+- CI remains responsible for executing the smoke suite under supported PowerShell environments. The final main-branch verification passed Windows PowerShell 5.1, PowerShell 7 on Windows, PowerShell 7 on Linux, PSScriptAnalyzer, and Markdown link checks.
 
 ## 4. Supported platforms
 
@@ -44,4 +44,4 @@ A platform is described as CI-verified only when its required job succeeds for t
 
 ## 5. Release boundary
 
-This audit prepares v14 for release; it does not publish it. Do not create a tag or GitHub Release, deploy, or announce a release until the exact main commit is green and the release owner explicitly authorizes publication.
+This audit prepares v14 for release; it does not publish it. The verified main commit above is green. No tag or GitHub Release has been created. Obtain explicit release-owner authorization before creating a tag, GitHub Release, deployment, or public announcement.

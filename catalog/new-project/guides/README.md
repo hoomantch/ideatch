@@ -9,6 +9,7 @@ Load only the guide relevant to the current task. These are reference modules, n
 | [Architecture review](architecture-review.md) | Selecting or revisiting a stack, architecture, or major boundary |
 | [Quality assurance](quality-assurance.md) | Designing test strategy, reviewing changes, or preparing a release |
 | [Adaptive discovery](adaptive-discovery.md) | Selecting high-value discovery questions and aligning work to outcomes |
+| [Outcome-driven planning](outcome-driven-planning.md) | Evaluating feature requests, defining acceptance criteria, and keeping project documents proportional |
 | [Local model optimization](local-model-optimization.md) | Working with local, small, quantized, or context-limited coding models |
 | [Workflow benchmarking](benchmarking.md) | Comparing workflow versions or measuring agent effectiveness |
 | [Agent orchestration](agent-orchestration.md) | Delegating bounded tasks and integrating specialist work |

@@ -61,7 +61,9 @@ For an actual project or meaningful continuation, build a compact understanding 
 4. Delivery platform (web, desktop, mobile, backend/server, or multi-platform).
 5. Complexity, risk, constraints, existing environment, and current lifecycle stage.
 
-Keep product type, capabilities, and delivery platform as separate dimensions. Do not prescribe a stack from a category label alone.\n\nFor actual projects, load `guides/project-profiles.md` for shared classification, then `guides/profiles/README.md` to select one primary domain module and only relevant secondary modules. Load the selected module(s) only when their concerns affect discovery, planning, implementation, or verification. Mixed and novel projects are valid; never force a category, optional capability, or technology stack.
+Keep product type, capabilities, and delivery platform as separate dimensions. Do not prescribe a stack from a category label alone.
+
+For actual projects, load `guides/project-profiles.md` for shared classification, then `guides/profiles/README.md` to select one primary domain module and only relevant secondary modules. Load the selected module(s) only when their concerns affect discovery, planning, implementation, or verification. Mixed and novel projects are valid; never force a category, optional capability, or technology stack.
 
 Load `guides/adaptive-discovery.md` for evidence states, next-best-question selection, discovery exit conditions, and outcome alignment. Ask only questions whose answers could materially change the outcome, scope, platform, architecture, risk, cost, or next action. Prefer one important question at a time; offer a recommended default and a "not sure—recommend for me" path. Proceed with visible, reversible assumptions when safe.
 

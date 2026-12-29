@@ -153,16 +153,13 @@ try {
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE
-    $installedGuidesOk = $true
-    foreach ($guide in $guideFiles) {
-        $installedGuidePath = Join-Path $installDest ($guide.Replace("/", [System.IO.Path]::DirectorySeparatorChar))
-        if (-not (Test-Path -LiteralPath $installedGuidePath)) { $installedGuidesOk = $false }
+    $installedPackageOk = $true
+    foreach ($f in $index.skills[0].files) {
+        $installedFilePath = Join-Path $installDest ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+        if (-not (Test-Path -LiteralPath $installedFilePath)) { $installedPackageOk = $false }
     }
-    $installOk = ($installCode -eq 0) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "SKILL.md")) -and
-        (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1")) -and
-        $installedGuidesOk
-    Check "installer copies every catalog guide and the generator" $installOk
+    $installOk = ($installCode -eq 0) -and $installedPackageOk
+    Check "installer copies every catalog-listed package file" $installOk
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

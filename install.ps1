@@ -18,7 +18,7 @@
   .\install.ps1
 
 .EXAMPLE
-  .\install.ps1 -RepoUrl "https://raw.githubusercontent.com/ayuna/new-project-kit/main/catalog/new-project"
+  .\install.ps1 -RepoUrl "https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project"
 #>
 param(
     [string]$RepoUrl = "",

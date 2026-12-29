@@ -1,41 +1,14 @@
 # New Project Kit
 
-A lightweight, model-agnostic project bootstrap and development workflow for OpenCode and other coding agents. It helps an agent understand a project, choose an appropriate level of process, plan useful slices, verify its work, and preserve only the context needed for the next session.
+A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 
-The kit is designed to work with local and hosted models. It does not assume a particular model, provider, context window, or sampling configuration.
+New Project Kit helps an agent turn an idea into a structured, maintainable project. It provides reusable project documents, an adaptive workflow, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
-## What it provides
+## Quick start
 
-- **Adaptive workflow:** Quick, Standard, and Critical profiles based on project complexity and risk.
-- **Project definition:** goals, users, measurable outcomes, scope, constraints, assumptions, and risks.
-- **Decision log:** durable architecture and technology choices with trade-offs.
-- **Evidence-based roadmap:** milestones, acceptance criteria, risk, verification, and blockers.
-- **Agent instructions:** safe change control, tool-aware behavior, and honest reporting.
-- **Session handoff:** concise current state and next action without duplicating the whole chat.
-- **Project generator:** downloads templates with cache and bundled offline fallback.
+### 1. Install the skill
 
-## Repository layout
-
-| Path | Purpose |
-|------|---------|
-| `catalog/new-project/SKILL.md` | Main skill instructions |
-| `catalog/new-project/scripts/new-project.ps1` | Windows PowerShell project generator |
-| `catalog/new-project/templates/` | Project instruction, brief, roadmap, decision, handoff, and gitignore templates |
-| `catalog/new-project/source.txt` | Canonical raw template source |
-| `catalog/index.json` | OpenCode HTTP catalog |
-| `install.ps1` | Local skill installer/updater |
-| `tests/smoke.ps1` | Offline catalog, installer, and generator smoke tests |
-| `arsip/` | Historical editions for reference |
-
-## Requirements
-
-- Windows PowerShell 5.1 or later for the current generator and installer.
-- Git for Windows is optional; without Git, project creation still works.
-- Network access is optional when valid local templates or cache are available.
-
-## Install
-
-Clone the repository and run:
+Requirements: **Windows PowerShell 5.1 or later**. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
 
 ```powershell
 git clone https://github.com/hoomantch/new-project-kit.git
@@ -43,81 +16,183 @@ cd new-project-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-The skill is installed to `~/.config/opencode/skills/new-project`. Reload OpenCode if the skill does not appear.
+By default, the skill is installed to:
 
-## Use
+```text
+%USERPROFILE%\.config\opencode\skills\new-project
+```
 
-Ask naturally:
+To install somewhere else:
 
-- `Create a new project named ShopApp in D:\Projects`
-- `Buat proyek baru bernama TokoOnline di D:\Projects`
+```powershell
+.\install.ps1 -Destination "D:\OpenCode\skills\new-project"
+```
 
-Or invoke `@new-project`.
+Reload OpenCode if the skill does not appear.
 
-You can also run the generator directly. It creates the project files without initializing Git by default:
+### 2. Create a project
+
+In OpenCode, describe what you want to create. For example:
+
+```text
+Create a new project named ShopApp in D:\Projects.
+Help me define the MVP and choose an appropriate workflow.
+```
+
+You can also ask in Indonesian or another language. The skill responds in the user's language unless requested otherwise.
+
+### 3. Continue the project
+
+The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, and `SESSION.md`. The agent uses these files to understand project rules, goals, decisions, progress, and the next action without repeatedly loading the entire conversation.
+
+## What is included
+
+- **Adaptive workflow:** Quick, Standard, and Critical profiles selected according to project complexity and risk.
+- **Project definition:** goals, users, measurable outcomes, scope, constraints, assumptions, and risks.
+- **Decision log:** durable architecture and technology choices, including trade-offs.
+- **Evidence-based roadmap:** milestones, acceptance criteria, verification, blockers, and progress.
+- **Agent instructions:** safe change control, tool-aware behavior, and honest completion reporting.
+- **Session handoff:** a concise record of current state and the next useful action.
+- **Project generator:** downloads templates, uses a local cache when available, and falls back to bundled templates.
+- **Optional specialist guides:** architecture, QA, local-model optimization, benchmarking, orchestration, and project intelligence.
+
+## Repository structure
+
+The repository separates the **active skill package**, **repository tooling**, **tests**, and **historical editions**.
+
+```text
+new-project-kit/
+├── .github/
+│   └── workflows/
+│       └── windows-smoke.yml       # Windows PowerShell CI
+├── archive/                        # Historical editions; not used by installer
+│   ├── legacy-v2/
+│   └── legacy-v3-id/
+├── catalog/
+│   ├── index.json                  # OpenCode skill catalog and package version
+│   └── new-project/                # Canonical, installable skill package
+│       ├── SKILL.md                # Main agent instructions
+│       ├── source.txt              # Remote template source
+│       ├── guides/                 # Optional reference guides
+│       ├── scripts/
+│       │   └── new-project.ps1     # Project generator
+│       └── templates/              # Files copied into new projects
+├── tests/
+│   └── smoke.ps1                  # Offline generator/installer tests
+├── install.ps1                     # Installs or updates the skill
+├── LICENSE
+└── README.md
+```
+
+**Where to make changes**
+
+- Change agent behavior in `catalog/new-project/SKILL.md`.
+- Change generated project files in `catalog/new-project/templates/`.
+- Change generator behavior in `catalog/new-project/scripts/new-project.ps1`.
+- Add or revise optional references in `catalog/new-project/guides/`.
+- Update the skill package file list and version in `catalog/index.json` when the installable package changes.
+- Keep old editions under `archive/`; do not edit archived copies as a substitute for updating the active package.
+
+## Adaptive workflow
+
+| Profile | Best for | Typical process |
+|---|---|---|
+| **Quick** | Small, low-risk tasks and prototypes | Clarify → implement → verify → summarize |
+| **Standard** | Typical applications, websites, APIs, and games | Explore → plan → define acceptance criteria → implement → verify → update project memory |
+| **Critical** | Security-sensitive, data-sensitive, financial, safety-related, or hard-to-reverse work | Standard workflow plus risk review, explicit approval gates, backup/rollback, and independent verification where possible |
+
+The agent should use the lightest process that safely achieves the goal. These profiles are guidance, not rigid ceremony or arbitrary file/token limits.
+
+## Generated project files
+
+| File | Purpose |
+|---|---|
+| `AGENTS.md` | Project-specific agent rules, commands, safety, and verification |
+| `PROJECT.md` | Purpose, users, outcomes, scope, constraints, risks, and technology |
+| `ROADMAP.md` | Milestones, task status, acceptance criteria, and blockers |
+| `DECISIONS.md` | Important technical and product decisions with rationale |
+| `SESSION.md` | Current state, recent work, checks, blockers, and next action |
+| `.gitignore` | Common secrets, dependencies, build output, local data, and editor files |
+
+The agent should keep these documents concise and update only what changed. Do not put secrets or unnecessary personal data in project memory.
+
+## Run the generator directly
+
+After installation:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.config\opencode\skills\new-project\scripts\new-project.ps1" -Name "ShopApp" -Location "D:\Projects"
 ```
 
-Options:
-- `-Git`: explicitly initialize Git and create an initial commit when Git identity is configured. Git is otherwise left untouched.
-- `-NoGit`: deprecated compatibility switch; no longer needed because Git is opt-in.
-- `-Force`: allow template replacement in an existing non-empty project folder. Review existing files first; do not use casually.
-- `-Source "<url-or-folder>"`: choose a remote or local template source.
+The generator does **not** initialize Git by default.
 
-## Workflow
+| Option | Description |
+|---|---|
+| `-Name` | Required project folder name |
+| `-Location` | Parent directory; defaults to the current directory |
+| `-Git` | Explicitly initialize Git and stage generated files; creates an initial commit only when Git identity is configured |
+| `-NoGit` | Deprecated compatibility option; Git is already opt-in |
+| `-Force` | Allow template files to be copied into an existing non-empty folder; same-name files may be overwritten |
+| `-Source` | Use a remote URL or local skill/templates folder as the template source |
 
-1. **Understand:** identify project type, complexity, risks, constraints, and uncertainty.
-2. **Choose:** use Quick for small reversible work, Standard for typical development, Critical for sensitive or hard-to-reverse work.
-3. **Define:** agree on outcomes, scope, constraints, and success criteria.
-4. **Decide:** record consequential architecture and technology choices.
-5. **Build:** work in coherent, reviewable slices with acceptance criteria.
-6. **Verify:** run relevant checks after the final change and record evidence.
-7. **Handoff:** update only the project memory that changed.
+**Safety notes**
 
-The workflow is intentionally adaptive. It does not enforce arbitrary file-count, line-count, token, or one-chat-per-task limits.
+- Project names containing path separators, invalid characters, or reserved Windows device names are rejected.
+- Existing non-empty folders are protected unless `-Force` is supplied.
+- An existing folder's Git history and staging area are not modified by the generator.
+- When `-Git` is used for a newly created folder, the generator initializes Git and stages only the generated project files. A commit is made only if `user.name` and `user.email` are configured.
 
 ## Optional specialist guides
 
-The skill includes focused guides under `catalog/new-project/guides/`. Load only what the current task needs:
+Guides are references, not mandatory steps. Load only the guide relevant to the current task.
 
-- `project-profiles.md` — project-type checklists.
-- `architecture-review.md` — technology selection and architecture decisions.
-- `quality-assurance.md` — risk-based testing and evidence-based completion.
-- `local-model-optimization.md` — context-efficient workflows for local coding models.
-- `benchmarking.md` — reproducible model and workflow comparisons.
-- `agent-orchestration.md` — coordinating specialist agents without losing accountability.
-- `project-intelligence.md` — maintaining a compact, evidence-based codebase map.
-- `continuous-improvement.md` — improving workflows with evidence and approval safeguards.
+| Guide | Use it for |
+|---|---|
+| `project-profiles.md` | Project-type checklists and concerns |
+| `architecture-review.md` | Technology selection and architecture decisions |
+| `quality-assurance.md` | Risk-based testing and completion evidence |
+| `local-model-optimization.md` | Local, quantized, or context-limited coding models |
+| `benchmarking.md` | Reproducible model and workflow comparisons |
+| `agent-orchestration.md` | Delegating bounded tasks and coordinating agents |
+| `project-intelligence.md` | Efficient codebase mapping and keeping project facts fresh |
+| `continuous-improvement.md` | Improving workflows using evidence and approval safeguards |
 
-These guides are optional references, not extra mandatory process.
+See [the guide index](catalog/new-project/guides/README.md).
 
-## Templates created
+## Template source and offline behavior
 
-- `AGENTS.md`: project commands, workflow, safety, verification, and communication.
-- `PROJECT.md`: project purpose, users, outcomes, scope, constraints, risks, and technology.
-- `ROADMAP.md`: milestones, task board, readiness, verification log, and blockers.
-- `DECISIONS.md`: durable choices and trade-offs.
-- `SESSION.md`: concise current-state handoff.
-- `.gitignore`: common secrets, dependencies, build output, local data, and editor files.
+The generator resolves templates in this order:
 
-## Update template source
+1. A source explicitly supplied with `-Source`.
+2. The URL configured in `catalog/new-project/source.txt`.
+3. A valid local template cache, if a remote download fails.
+4. The bundled templates in `catalog/new-project/templates/`.
 
-Edit the canonical files under `catalog/new-project/`, bump the version in `catalog/index.json`, run the smoke tests, then commit and push. The generator attempts remote templates first, then a valid cache, then bundled templates.
+The current raw template base is:
 
-Raw template base:
 `https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project`
+
+The installer copies the bundled skill package to the local OpenCode skills directory. The generator can still use bundled templates when the network is unavailable.
 
 ## Tests
 
-Run the offline smoke tests:
+Run the offline smoke tests from the repository root:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-These tests exercise catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, and installer coverage.
+The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, Git opt-in behavior, and installer coverage.
+
+## Contributing
+
+When changing the active skill:
+
+1. Edit the canonical files under `catalog/new-project/`.
+2. Update `catalog/index.json` when the installable package contents or package version changes.
+3. Keep paths and file names lowercase and kebab-case where practical; preserve established runtime paths unless all references and tests are updated together.
+4. Run `tests/smoke.ps1` on Windows PowerShell 5.1.
+5. Review the diff for stale links, duplicate documentation, and unintended changes to generated projects.
 
 ## License
 

@@ -14,6 +14,11 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
+$powerShellExe = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+$powerShellArgs = @("-NoProfile")
+if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+    $powerShellArgs += @("-ExecutionPolicy", "Bypass")
+}
 $catalogDir = Join-Path $root "catalog\new-project"
 $generator = Join-Path $catalogDir "scripts\new-project.ps1"
 $failures = 0
@@ -36,7 +41,7 @@ function Invoke-Generator {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath @Arguments 2>$null | Out-Null
+        & $powerShellExe @powerShellArgs -File $ScriptPath @Arguments 2>$null | Out-Null
         return $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previous

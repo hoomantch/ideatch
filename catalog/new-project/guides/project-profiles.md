@@ -25,6 +25,23 @@ A project may have multiple product types, capabilities, and delivery targets. C
 5. For novel or unclear projects, use general discovery and load no forced profile.
 6. Reassess profiles when goals, workflows, capabilities, or delivery targets change.
 
+## Additional project types without dedicated modules
+
+Do not create a new profile merely to classify every project. Use these concise checks when relevant; load no extra module unless the project warrants it.
+
+### Library / SDK
+- Public API stability, semantic versioning, compatibility matrix, and deprecation policy.
+- Minimal dependencies, clear examples, typed interfaces, and generated documentation.
+- Unit tests, consumer-style integration tests, and package contents.
+- Test installation from the built artifact, not only the source workspace.
+
+### Research / prototype / design
+- A falsifiable question, assumptions, evaluation criteria, and stopping conditions.
+- Source quality, reproducibility, licensing, and separation of evidence from opinion.
+- A small experiment before production architecture.
+- Explicitly label prototypes and known limitations; do not imply production readiness.
+- For design deliverables, check requirements coverage, contrast/readability, responsive states, and handoff completeness.
+
 ## Profile output
 
 Record only:

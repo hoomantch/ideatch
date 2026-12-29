@@ -67,3 +67,40 @@ Use this format:
 - **Next step:** one actionable item.
 
 Never report a green build based on stale output from before the final edit.
+
+
+## 7. Trace acceptance criteria to evidence
+
+For meaningful work, keep a compact verification matrix:
+
+| Acceptance criterion | Verification | Result | Evidence / limitation |
+|---|---|---|---|
+| <observable behavior> | <test, command, or manual scenario> | PASS / FAIL / NOT RUN | <actual output or reason> |
+
+A criterion without a suitable check is a known verification gap, not an implied pass. Connect the result to the corresponding roadmap task. Mark a task DONE only when its acceptance criteria are met or the user explicitly accepts a documented gap; do not disguise a gap as success.
+
+## 8. Select project-specific quality checks
+
+Choose only checks that apply to the actual product and change:
+
+- **Web/browser:** supported browsers and viewport sizes, keyboard navigation, focus, semantic structure, loading/error/empty states, network failure, and critical user journeys.
+- **Desktop/mobile:** target OS/device compatibility, permissions, installation/update/uninstall, persistence, offline behavior, and platform-specific interactions.
+- **Games:** core loop, input/device variants, save/load, pause/resume, state transitions, frame-time or memory budget when relevant, and recovery from interrupted sessions.
+- **APIs/services:** authentication and authorization boundaries, validation, rate/abuse limits where relevant, contracts, retries/timeouts, observability, and graceful dependency failure.
+- **Data/business workflows:** calculation accuracy, rounding, auditability, import/export, duplicate submissions, concurrency, backups, restore, and migration safety.
+- **Content/research/design:** source traceability, factual consistency, accessibility/readability, responsive states, and handoff completeness.
+
+Do not run every item for every task. Select based on affected behavior, user impact, and risk.
+
+## 9. Release go/no-go
+
+Before an actual release, summarize:
+- Scope and target platform/version.
+- Acceptance criteria and critical user journeys with results.
+- Build/package and install/upgrade checks that apply.
+- Security, privacy, accessibility, compatibility, and performance checks relevant to the product.
+- Known issues, unrun checks, and accepted risks.
+- Backup, rollback, or recovery plan proportionate to impact.
+- Documentation, configuration, licensing, and support readiness where applicable.
+
+Use **GO**, **GO WITH ACCEPTED RISKS**, or **NO-GO** and explain why. A GO recommendation is not authorization to publish or deploy. Obtain explicit user approval immediately before external publication, production deployment, tagging, destructive migration, or other consequential action. If a critical acceptance check fails, default to NO-GO unless the user explicitly accepts a clearly described non-safety-critical risk and a mitigation exists.

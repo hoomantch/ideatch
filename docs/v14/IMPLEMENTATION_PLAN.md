@@ -1,6 +1,6 @@
 # New Project Kit v14 — Implementation Plan
 
-- **Status:** Proposed execution plan
+- **Status:** Phases 0–6 implemented and merged; Phase 7 in progress; Phase 8 final regression/release audit pending
 - **Prerequisites:** [PRD](PRD.md) and [System Design](SYSTEM_DESIGN.md)
 - **Baseline:** New Project Kit v13 on `main`
 - **Delivery principle:** Incremental, test-first where practical, backward-compatible

@@ -65,7 +65,7 @@ Check "catalog/index.json valid and all listed files exist" $indexOk
 $guideFiles = @("README.md", "guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {
-    if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", "\\")))) { $guidesOk = $false }
+    if (-not (Test-Path -LiteralPath (Join-Path $catalogDir ($f.Replace("/", [System.IO.Path]::DirectorySeparatorChar))))) { $guidesOk = $false }
 }
 Check "catalog includes all specialist guides" $guidesOk
 

@@ -196,13 +196,13 @@ try {
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $httpSkill -Recurse -Force
     $httpGenerator = Join-Path $httpSkill "scripts\\new-project.ps1"
     $httpSourceFile = Join-Path $httpSkill "source.txt"
-    $tcpProbe = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 0)
+    $tcpProbe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
     $tcpProbe.Start()
     $httpPort = ([System.Net.IPEndPoint]$tcpProbe.LocalEndpoint).Port
     $tcpProbe.Stop()
     $httpJob = Start-Job -ArgumentList $httpPort, (Join-Path $catalogDir "templates"), 6 -ScriptBlock {
         param($port, $templatePath, $requestCount)
-        $server = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, [int]$port)
+        $server = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, [int]$port)
         $server.Start()
         Write-Output "READY"
         try {

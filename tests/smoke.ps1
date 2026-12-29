@@ -189,7 +189,9 @@ try {
     $existingWhatIfCode = $LASTEXITCODE
     $existingSkillAfter = [System.IO.File]::ReadAllText($existingSkillFile, [System.Text.Encoding]::UTF8)
     $existingSentinelAfter = [System.IO.File]::ReadAllText($existingSentinel, [System.Text.Encoding]::UTF8)
-    Check "installer -WhatIf preserves existing skill files and user data" (($existingWhatIfCode -eq 0) -and ($existingSkillAfter -ceq "keep old skill") -and ($existingSentinelAfter -ceq "keep user data"))
+    $existingWhatIfFiles = @(Get-ChildItem -LiteralPath $existingWhatIfDest -Force | ForEach-Object { $_.Name } | Sort-Object)
+    $existingWhatIfFilesUnchanged = ($existingWhatIfFiles.Count -eq 2) -and ($existingWhatIfFiles[0] -ceq "SKILL.md") -and ($existingWhatIfFiles[1] -ceq "user-data.txt")
+    Check "installer -WhatIf preserves existing files and adds no package files" (($existingWhatIfCode -eq 0) -and ($existingSkillAfter -ceq "keep old skill") -and ($existingSentinelAfter -ceq "keep user data") -and $existingWhatIfFilesUnchanged)
 
     $whatIfRepoUrl = "https://raw.githubusercontent.com/example/project/main/catalog/new-project"
     $whatIfRepoDest = Join-Path $tempRoot "whatif-repourl-skill"

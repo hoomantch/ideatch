@@ -113,9 +113,10 @@ For each task:
 4. Get approval when the change is consequential, ambiguous, destructive, externally visible, or outside the agreed scope. Do not add approval friction for routine work the user has already authorized.
 5. For a bug or behavior change, add or identify a test/reproduction before implementation when practical. For exploratory spikes, document that the work is exploratory.
 6. Implement the smallest coherent change. Avoid unrelated refactors and dependencies.
-7. Run the most relevant checks after the final edit. Run broader checks when risk or scope warrants it.
-8. Review the diff for regressions, security/privacy issues, maintainability, and unintended scope.
-9. Update project memory only when the task changes durable project facts, roadmap status, decisions, or the next handoff. For small Quick tasks with no lasting project-state change, summarize the result without editing project documents.
+7. Load `guides/quality-assurance.md` for meaningful changes or release work. Map each acceptance criterion to an appropriate test, command, or manual scenario before implementation where practical.
+8. Run the relevant checks after the final edit. Select project-specific UX, accessibility, performance, security, reliability, compatibility, and regression checks only when affected or risk-relevant.
+9. Review the complete diff for regressions, security/privacy issues, maintainability, and unintended scope. Record actual verification evidence and limitations; never mark unverified work as passed.
+10. Update project memory only when the task changes durable project facts, roadmap status, decisions, or the next handoff. For small Quick tasks with no lasting project-state change, summarize the result without editing project documents.
 
 Task size is determined by coupling and risk, not a fixed file or line count. Split work when it cannot be understood, reviewed, and verified as one coherent unit.
 
@@ -160,7 +161,7 @@ A task is done only when:
 - The diff has been reviewed for unintended changes.
 - Documentation and project memory reflect the actual state.
 
-A release additionally requires the agreed release checks, a clean-enough working tree, documented known issues, and explicit user approval before publishing, tagging, deploying, or other external actions.
+A release additionally requires a project-specific go/no-go review using `guides/quality-assurance.md`, the agreed release checks, documented known issues and unrun checks, and a proportionate recovery plan. A GO recommendation is not authorization: obtain explicit user approval immediately before publishing, tagging, deploying, or other consequential external actions.
 
 ## 11. Optional specialist guides
 

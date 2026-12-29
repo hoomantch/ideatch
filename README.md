@@ -28,6 +28,8 @@ To install somewhere else:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Destination "D:\OpenCode\skills\new-project"
 ```
 
+Preview an installation or update without changing files by adding `-WhatIf` to the installer command.
+
 Reload OpenCode if the skill does not appear.
 
 ### 2. Create a project

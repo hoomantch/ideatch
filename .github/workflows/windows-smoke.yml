@@ -2,7 +2,7 @@ name: PowerShell smoke tests
 
 on:
   push:
-    branches: [main, "improve/**"]
+    branches: [main, "improve/**", "feat/**", "fix/**", "test/**", "docs/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,31 +11,30 @@ permissions:
   contents: read
 
 jobs:
-  smoke:
-    name: ${{ matrix.label }}
+  windows-powershell-51:
+    name: Windows PowerShell 5.1
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run smoke tests
+        shell: powershell
+        run: ./tests/smoke.ps1
+
+  powershell-7:
+    name: PowerShell 7 on ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            shell: powershell
-            label: Windows PowerShell 5.1
-          - os: windows-latest
-            shell: pwsh
-            label: PowerShell 7 on Windows
-          - os: ubuntu-latest
-            shell: pwsh
-            label: PowerShell 7 on Linux
-          - os: macos-latest
-            shell: pwsh
-            label: PowerShell 7 on macOS
+        os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
       - name: Run smoke tests
-        shell: ${{ matrix.shell }}
+        shell: pwsh
         run: ./tests/smoke.ps1
 
   script-analysis:

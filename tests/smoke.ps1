@@ -62,13 +62,19 @@ try {
     $indexOk = $false
 }
 Check "catalog/index.json valid and all listed files exist" $indexOk
-$guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md")
+$guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $catalogDir ($f.Replace("/", [System.IO.Path]::DirectorySeparatorChar))))) { $guidesOk = $false }
 }
 Check "catalog includes all specialist guides" $guidesOk
 Check "repository README exists" (Test-Path -LiteralPath (Join-Path $root "README.md"))
+$skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
+$referencesAllGuides = $true
+foreach ($guide in @("agent-orchestration.md", "project-intelligence.md", "continuous-improvement.md")) {
+    if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
+}
+Check "core skill references the new optional guides" $referencesAllGuides
 
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")

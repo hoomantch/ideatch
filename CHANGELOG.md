@@ -38,6 +38,7 @@ This project uses the package version in `catalog/index.json`. The current packa
 - Keep Git initialization opt-in and protect existing repository metadata and staged changes.
 - Reduce unnecessary project-memory updates for small tasks.
 - Improve adaptive workflow guidance, project intelligence, agent orchestration, and evidence-based continuous improvement.
+- Expand Windows PowerShell smoke-test coverage for generator and installer safety.
 
 ## Earlier history
 

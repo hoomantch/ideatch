@@ -17,12 +17,12 @@ Do not edit archived copies as a substitute for updating the active package.
 ## Development expectations
 
 1. Keep changes focused and explain the user problem they solve.
-2. Preserve Windows PowerShell 5.1 compatibility unless a change explicitly introduces a separately tested platform implementation.
+2. Preserve Windows PowerShell 5.1 compatibility and PowerShell 7 support on Windows, Linux, and macOS.
 3. Add regression tests for behavior changes, especially around file writes, overwrite behavior, source resolution, and Git state.
 4. Do not make network-dependent tests part of the default offline smoke suite. Use a deterministic local test server or a separately identified integration job.
 5. Update `catalog/index.json` whenever installable package files change; bump its version for changes to installable skill content.
 6. Update `CHANGELOG.md` for package releases.
-7. Run the relevant tests and report the exact command and result. Never claim checks passed if they were not run.
+7. Run the relevant tests on Windows PowerShell 5.1 and PowerShell 7 where applicable; report the exact command and result. Never claim checks passed if they were not run.
 
 ## Pull requests
 

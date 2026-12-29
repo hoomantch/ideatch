@@ -20,6 +20,7 @@
 .EXAMPLE
   .\install.ps1 -RepoUrl "https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project"
 #>
+[CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [string]$RepoUrl = "",
     [string]$Destination = ""
@@ -49,14 +50,21 @@ if (-not [string]::IsNullOrWhiteSpace($RepoUrl)) {
         $url
     ) -join "`n"
     $sourceContent = $sourceContent + "`n"
-    [System.IO.File]::WriteAllText((Join-Path $sourceSkill "source.txt"), $sourceContent, $utf8NoBom)
-    Write-Host "source.txt in catalog\new-project updated (remember to commit + push to GitHub)." -ForegroundColor Yellow
+    $sourceFile = Join-Path $sourceSkill "source.txt"
+    if ($PSCmdlet.ShouldProcess($sourceFile, "Update template source URL")) {
+        [System.IO.File]::WriteAllText($sourceFile, $sourceContent, $utf8NoBom)
+        Write-Host "source.txt in catalog\new-project updated (remember to commit + push to GitHub)." -ForegroundColor Yellow
+    }
 }
 
-if (-not (Test-Path -LiteralPath $Destination)) {
-    New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+$installPerformed = $false
+if ($PSCmdlet.ShouldProcess($Destination, "Install or update the new-project skill")) {
+    if (-not (Test-Path -LiteralPath $Destination)) {
+        New-Item -ItemType Directory -Path $Destination -Force | Out-Null
+    }
+    Copy-Item -Path (Join-Path $sourceSkill "*") -Destination $Destination -Recurse -Force
+    $installPerformed = $true
 }
-Copy-Item -Path (Join-Path $sourceSkill "*") -Destination $Destination -Recurse -Force
 
 $configuredUrl = ""
 $destSource = Join-Path $Destination "source.txt"
@@ -71,7 +79,11 @@ if (Test-Path -LiteralPath $destSource) {
 }
 
 Write-Host ""
-Write-Host "Skill installed at: $Destination" -ForegroundColor Green
+if ($installPerformed) {
+    Write-Host "Skill installed at: $Destination" -ForegroundColor Green
+} else {
+    Write-Host "Installation previewed; no skill files were changed." -ForegroundColor Yellow
+}
 if ([string]::IsNullOrWhiteSpace($configuredUrl)) {
     Write-Host "GitHub template source: NOT SET YET (using local/cached templates for now)." -ForegroundColor Yellow
     Write-Host "After the GitHub repo exists, run:"

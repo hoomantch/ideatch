@@ -31,7 +31,8 @@
         "guides/profiles/desktop-mobile.md",
         "guides/profiles/automation-backend.md",
         "guides/outcome-driven-planning.md",
-        "guides/platform-dependency-planning.md"
+        "guides/platform-dependency-planning.md",
+        "guides/lifecycle-project-intelligence.md"
       ]
     }
   ]

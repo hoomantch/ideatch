@@ -6,6 +6,8 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
+- Add lifecycle guidance for resuming projects, reconciling handoffs with repository evidence, updating only durable project state, and handling changed requirements.
+- Connect milestone completion, continuous QA, release readiness, rollback, and maintenance to observable evidence and explicit authorization.
 - Add requirement-first platform and technology planning, including local/hosted/hybrid delivery decisions.
 - Require inspect-first environment awareness and honest Verified/Reported/Unknown/Unavailable states.
 - Classify dependencies as already installed, required now/later, optional, or deferred/rejected; avoid unnecessary installs.
@@ -46,4 +48,4 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## Earlier history
 
-Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the repository commit history for detailed changes before version 10.
+Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/new-project-kit/commits/main) for detailed changes before version 10.

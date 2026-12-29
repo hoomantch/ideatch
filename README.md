@@ -77,7 +77,7 @@ Options:
 
 The workflow is intentionally adaptive. It does not enforce arbitrary file-count, line-count, token, or one-chat-per-task limits.
 
-## Templates created
+## Optional specialist guides\n\nThe skill includes focused guides under `catalog/new-project/guides/`. Load only what the current task needs:\n\n- `project-profiles.md` — web, backend, desktop, mobile, game, CLI, automation, library, and research checklists.\n- `architecture-review.md` — technology selection, trade-offs, validation spikes, and architecture decisions.\n- `quality-assurance.md` — risk-based testing, independent review, and evidence-based completion.\n- `local-model-optimization.md` — context-efficient workflows for local and limited coding models.\n- `benchmarking.md` — reproducible comparisons of workflow and model performance.\n\nThese guides are optional references, not extra mandatory process.\n\n## Templates created
 
 - `AGENTS.md`: project commands, workflow, safety, verification, and communication.
 - `PROJECT.md`: project purpose, users, outcomes, scope, constraints, risks, and technology.

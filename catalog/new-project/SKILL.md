@@ -35,7 +35,7 @@ These are examples, not an exhaustive keyword list. Match the intent even when t
 
 ## 1. Create the project
 
-The generator supports Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows, macOS, and Linux.
+The generator supports Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows and Linux. macOS is not a supported target.
 
 - Ask for a project name if it is missing. Location defaults to the current directory; ask only when necessary.
 - Run `scripts/new-project.ps1` from this skill folder. Git is not initialized by default; pass `-Git` only when the user explicitly requests Git initialization and an initial commit. `-NoGit` remains accepted for backward compatibility.

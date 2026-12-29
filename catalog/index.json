@@ -22,7 +22,14 @@
         "guides/agent-orchestration.md",
         "guides/project-intelligence.md",
         "guides/continuous-improvement.md",
-        "guides/adaptive-discovery.md"
+        "guides/adaptive-discovery.md",
+        "guides/profiles/README.md",
+        "guides/profiles/game.md",
+        "guides/profiles/website-content.md",
+        "guides/profiles/web-app-saas.md",
+        "guides/profiles/commerce-operations.md",
+        "guides/profiles/desktop-mobile.md",
+        "guides/profiles/automation-backend.md"
       ]
     }
   ]

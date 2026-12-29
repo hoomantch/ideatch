@@ -1,8 +1,8 @@
 # New Project Kit
 
-[![Windows smoke tests](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
+[![PowerShell CI](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skill package](https://img.shields.io/badge/skill%20package-v12-blue)](catalog/index.json)
+[![Skill package](https://img.shields.io/badge/skill%20package-v13-blue)](catalog/index.json)
 
 A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 
@@ -12,7 +12,7 @@ New Project Kit helps an agent turn an idea into a structured, maintainable proj
 
 ### 1. Install the skill
 
-Requirements: **Windows PowerShell 5.1 or later**. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
+Requirements: **Windows PowerShell 5.1** on Windows, or **PowerShell 7** on Windows, macOS, or Linux. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
 
 ```powershell
 git clone https://github.com/hoomantch/new-project-kit.git
@@ -20,10 +20,18 @@ cd new-project-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
+On macOS or Linux (and with PowerShell 7 on Windows), run:
+
+```powershell
+pwsh -NoProfile -File ./install.ps1
+```
+
 By default, the skill is installed to:
 
 ```text
-%USERPROFILE%\.config\opencode\skills\new-project
+Windows: `%USERPROFILE%\.config\opencode\skills\new-project`
+
+macOS/Linux: `$HOME/.config/opencode/skills/new-project`
 ```
 
 To install somewhere else:
@@ -132,10 +140,18 @@ The agent should keep these documents concise and update only what changed. Do n
 
 ## Run the generator directly
 
-After installation:
+After installation, run the command for your platform.
+
+Windows PowerShell 5.1:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\.config\opencode\skills\new-project\scripts\new-project.ps1" -Name "ShopApp" -Location "D:\Projects"
+powershell -NoProfile -ExecutionPolicy Bypass -File "$HOME\\.config\\opencode\\skills\\new-project\\scripts\\new-project.ps1" -Name "ShopApp" -Location "D:\\Projects"
+```
+
+PowerShell 7 (Windows, macOS, or Linux):
+
+```powershell
+pwsh -NoProfile -File "$HOME/.config/opencode/skills/new-project/scripts/new-project.ps1" -Name "ShopApp" -Location "$HOME/Projects"
 ```
 
 The generator does **not** initialize Git by default.
@@ -199,7 +215,7 @@ Run the offline smoke tests from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local and HTTP source handling, cache and bundled fallback, Git opt-in behavior, and installer preview plus successful RepoUrl configuration. The current CI job targets Windows PowerShell 5.1; cross-platform PowerShell 7 support and deterministic HTTP/cache integration coverage are not yet claimed.
+GitHub Actions runs the smoke suite on Windows PowerShell 5.1 and PowerShell 7 on Windows, Linux, and macOS. Separate jobs run PSScriptAnalyzer and check local Markdown links. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local and HTTP source handling, cache and bundled fallback, Git opt-in behavior, and installer preview plus successful RepoUrl configuration. The HTTP download test uses a local loopback server and does not depend on an external service.
 
 ## Contributing
 
@@ -208,7 +224,7 @@ When changing the active skill:
 1. Edit the canonical files under `catalog/new-project/`.
 2. Update `catalog/index.json` when the installable package contents or package version changes.
 3. Keep paths and file names lowercase and kebab-case where practical; preserve established runtime paths unless all references and tests are updated together.
-4. Run `tests/smoke.ps1` on Windows PowerShell 5.1.
+4. Run `tests/smoke.ps1` on Windows PowerShell 5.1 and PowerShell 7.
 5. Review the diff for stale links, duplicate documentation, and unintended changes to generated projects.
 
 ## License

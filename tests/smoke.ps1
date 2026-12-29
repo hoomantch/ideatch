@@ -14,8 +14,13 @@
 $ErrorActionPreference = "Stop"
 
 $root = Split-Path -Parent $PSScriptRoot
-$catalogDir = Join-Path $root "catalog\new-project"
-$generator = Join-Path $catalogDir "scripts\new-project.ps1"
+$powerShellExe = [System.Diagnostics.Process]::GetCurrentProcess().MainModule.FileName
+$powerShellArgs = @("-NoProfile")
+if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
+    $powerShellArgs += @("-ExecutionPolicy", "Bypass")
+}
+$catalogDir = Join-Path (Join-Path $root "catalog") "new-project"
+$generator = Join-Path (Join-Path $catalogDir "scripts") "new-project.ps1"
 $failures = 0
 
 function Check {
@@ -36,7 +41,7 @@ function Invoke-Generator {
     $previous = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File $ScriptPath @Arguments 2>$null | Out-Null
+        & $powerShellExe @powerShellArgs -File $ScriptPath @Arguments 2>$null | Out-Null
         return $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previous
@@ -53,12 +58,12 @@ foreach ($rel in @("install.ps1", "catalog\new-project\scripts\new-project.ps1",
 # 2. catalog/index.json is valid and every listed file exists --------------------
 $indexOk = $false
 try {
-    $index = Get-Content -LiteralPath (Join-Path $root "catalog\index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    $index = Get-Content -LiteralPath (Join-Path (Join-Path $root "catalog") "index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
     $skillName = [string]$index.skills[0].name
     $missing = @()
-    $skillDir = Join-Path $root ("catalog\" + $skillName)
+$skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
-        if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", "\")))) { $missing += $f }
+        if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
     $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0)
 } catch {
@@ -94,12 +99,12 @@ Check "core skill includes Indonesian project-start trigger phrases" $indonesian
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")
 foreach ($t in $templates) {
-    $p = Join-Path $catalogDir ("templates\" + $t)
+    $p = Join-Path (Join-Path $catalogDir "templates") $t
     $exists = Test-Path -LiteralPath $p
     $hasPlaceholder = $exists -and ([System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8).Contains("<Project Name>"))
     Check ("template has placeholder: " + $t) ($exists -and $hasPlaceholder)
 }
-Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $catalogDir "templates\gitignore.template"))
+Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $catalogDir "templates/gitignore.template"))
 
 # 4. Generator behavior in a temporary folder ------------------------------------
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
@@ -187,7 +192,7 @@ try {
     Check "existing user file preserved when generation is rejected" (($codeExistingProtected -ne 0) -and $sentinelPreserved)
 
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
-    Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+    Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "SmokeTpl") "SESSION.md")))
 
 
     # Exercise remote download using a deterministic local HTTP server.
@@ -288,7 +293,7 @@ try {
     Check "empty local template rejected before -Force can overwrite project files" (($protectedTemplateCode -ne 0) -and ($protectedTemplateAfter -ceq "keep existing project"))
 
     $whatIfDest = Join-Path $tempRoot "whatif-skill"
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfDest -WhatIf 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $whatIfDest -WhatIf 2>$null | Out-Null
     $whatIfCode = $LASTEXITCODE
     Check "installer -WhatIf previews without creating destination" (($whatIfCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfDest)))
 
@@ -298,7 +303,7 @@ try {
     $existingSentinel = Join-Path $existingWhatIfDest "user-data.txt"
     [System.IO.File]::WriteAllText($existingSkillFile, "keep old skill")
     [System.IO.File]::WriteAllText($existingSentinel, "keep user data")
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $existingWhatIfDest -WhatIf 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $existingWhatIfDest -WhatIf 2>$null | Out-Null
     $existingWhatIfCode = $LASTEXITCODE
     $existingSkillAfter = [System.IO.File]::ReadAllText($existingSkillFile, [System.Text.Encoding]::UTF8)
     $existingSentinelAfter = [System.IO.File]::ReadAllText($existingSentinel, [System.Text.Encoding]::UTF8)
@@ -310,7 +315,7 @@ try {
     $whatIfRepoDest = Join-Path $tempRoot "whatif-repourl-skill"
     $sourceFile = Join-Path $catalogDir "source.txt"
     $sourceBefore = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl $whatIfRepoUrl -Destination $whatIfRepoDest -WhatIf 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -RepoUrl $whatIfRepoUrl -Destination $whatIfRepoDest -WhatIf 2>$null | Out-Null
     $whatIfRepoCode = $LASTEXITCODE
     $sourceAfter = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     Check "installer -WhatIf leaves RepoUrl source and destination unchanged" (($whatIfRepoCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfRepoDest)) -and ($sourceBefore -ceq $sourceAfter))
@@ -319,7 +324,7 @@ try {
     $previousErrorActionPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl "https://example.com:invalid/catalog/new-project" -Destination $invalidRepoUrlDest 2>$null | Out-Null
+        & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -RepoUrl "https://example.com:invalid/catalog/new-project" -Destination $invalidRepoUrlDest 2>$null | Out-Null
         $invalidRepoUrlCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previousErrorActionPreference
@@ -331,7 +336,7 @@ try {
     $successfulRepoDest = Join-Path $tempRoot "installed-with-repourl"
     $sourceBeforeSuccessfulInstall = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl $successfulRepoUrl -Destination $successfulRepoDest 2>$null | Out-Null
+        & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -RepoUrl $successfulRepoUrl -Destination $successfulRepoDest 2>$null | Out-Null
         $successfulRepoCode = $LASTEXITCODE
         $sourceAfterSuccessfulInstall = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
         $installedSource = [System.IO.File]::ReadAllText((Join-Path $successfulRepoDest "source.txt"), [System.Text.Encoding]::UTF8)
@@ -342,7 +347,7 @@ try {
     }
 
     $installDest = Join-Path $tempRoot "installed-skill"
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE
     $installedPackageOk = $true
     foreach ($f in $index.skills[0].files) {
@@ -368,7 +373,7 @@ try {
     [System.IO.File]::WriteAllText($installManifestPath, ($installManifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
     $unknownUserFile = Join-Path $installDest "my-local-notes.txt"
     [System.IO.File]::WriteAllText($unknownUserFile, "keep user data")
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $updateCode = $LASTEXITCODE
     $modifiedObsoleteContent = [System.IO.File]::ReadAllText($modifiedObsoleteFile, [System.Text.Encoding]::UTF8)
     $updatedManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -388,7 +393,7 @@ try {
     $whatIfStaleHash = (Get-FileHash -LiteralPath $whatIfStaleFile -Algorithm SHA256).Hash
     $whatIfManifest.files = @($whatIfManifest.files) + @([pscustomobject]@{ path = "stale.md"; sha256 = $whatIfStaleHash })
     [System.IO.File]::WriteAllText($whatIfManifestPath, ($whatIfManifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
-    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfManagedDest -WhatIf 2>$null | Out-Null
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $whatIfManagedDest -WhatIf 2>$null | Out-Null
     $whatIfManagedCode = $LASTEXITCODE
     Check "installer -WhatIf does not remove existing destination files" (($whatIfManagedCode -eq 0) -and (Test-Path -LiteralPath $whatIfStaleFile))
 
@@ -405,7 +410,7 @@ try {
     $previousUnsafeManifestPreference = $ErrorActionPreference
     $ErrorActionPreference = "Continue"
     try {
-        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null
+        & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null
         $unsafeManifestCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $previousUnsafeManifestPreference

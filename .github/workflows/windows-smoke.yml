@@ -1,8 +1,8 @@
-name: Windows smoke tests
+name: PowerShell smoke tests
 
 on:
   push:
-    branches: [main, "improve/**"]
+    branches: [main, "improve/**", "feat/**", "fix/**", "test/**", "docs/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -11,12 +11,60 @@ permissions:
   contents: read
 
 jobs:
-  smoke:
+  windows-powershell-51:
+    name: Windows PowerShell 5.1
     runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run smoke tests
+        shell: powershell
+        run: ./tests/smoke.ps1
+
+  powershell-7:
+    name: PowerShell 7 on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Run smoke tests
+        shell: pwsh
+        run: ./tests/smoke.ps1
+
+  script-analysis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install PSScriptAnalyzer
+        shell: pwsh
+        run: Install-Module PSScriptAnalyzer -Scope CurrentUser -Force -ErrorAction Stop
+      - name: Analyze PowerShell scripts
+        shell: pwsh
+        run: |
+          $scriptPaths = @("./install.ps1", "./catalog/new-project/scripts/new-project.ps1", "./tests/smoke.ps1")
+          $results = foreach ($scriptPath in $scriptPaths) {
+            Invoke-ScriptAnalyzer -Path $scriptPath -Severity Error
+          }
+          if ($results) {
+            $results | Format-Table -AutoSize
+            throw "PSScriptAnalyzer reported errors."
+          }
+
+  markdown-links:
+    runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Run PowerShell 5.1 smoke tests
-        shell: powershell
-        run: .\tests\smoke.ps1
+      - name: Check local Markdown links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --offline --verbose --no-progress README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md catalog/new-project/SKILL.md catalog/new-project/guides/README.md archive/legacy-v2/REFERENSI-QWEN.md

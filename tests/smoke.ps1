@@ -391,6 +391,21 @@ try {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfManagedDest -WhatIf 2>$null | Out-Null
     $whatIfManagedCode = $LASTEXITCODE
     Check "installer -WhatIf does not remove existing destination files" (($whatIfManagedCode -eq 0) -and (Test-Path -LiteralPath $whatIfStaleFile))
+
+    $unsafeManifestDest = Join-Path $tempRoot "unsafe-manifest-update"
+    New-Item -ItemType Directory -Path $unsafeManifestDest | Out-Null
+    $outsideSentinel = Join-Path $tempRoot "outside-managed-sentinel.txt"
+    [System.IO.File]::WriteAllText($outsideSentinel, "must not be touched")
+    $unsafeManifest = [pscustomobject]@{
+        package = "new-project"
+        version = "old"
+        files = @([pscustomobject]@{ path = "../outside-managed-sentinel.txt"; sha256 = "0000" })
+    }
+    [System.IO.File]::WriteAllText((Join-Path $unsafeManifestDest ".new-project-kit-manifest.json"), ($unsafeManifest | ConvertTo-Json -Depth 6))
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $unsafeManifestDest 2>$null | Out-Null
+    $unsafeManifestCode = $LASTEXITCODE
+    $outsideSentinelContent = [System.IO.File]::ReadAllText($outsideSentinel, [System.Text.Encoding]::UTF8)
+    Check "installer rejects traversal paths in its manifest" (($unsafeManifestCode -ne 0) -and ($outsideSentinelContent -ceq "must not be touched"))
 } finally {
     if (Test-Path -LiteralPath $tempRoot) { Remove-Item -LiteralPath $tempRoot -Recurse -Force }
 }

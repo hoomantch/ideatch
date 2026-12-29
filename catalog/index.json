@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "new-project",
-      "version": "4",
+      "version": "5",
       "files": [
         "SKILL.md",
         "source.txt",
@@ -18,7 +18,10 @@
         "guides/architecture-review.md",
         "guides/quality-assurance.md",
         "guides/local-model-optimization.md",
-        "guides/benchmarking.md"
+        "guides/benchmarking.md",
+        "guides/agent-orchestration.md",
+        "guides/project-intelligence.md",
+        "guides/continuous-improvement.md"
       ]
     }
   ]

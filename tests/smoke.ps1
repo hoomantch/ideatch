@@ -220,6 +220,18 @@ try {
     $sourceAfter = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     Check "installer -WhatIf leaves RepoUrl source and destination unchanged" (($whatIfRepoCode -eq 0) -and (-not (Test-Path -LiteralPath $whatIfRepoDest)) -and ($sourceBefore -ceq $sourceAfter))
 
+    $invalidRepoUrlDest = Join-Path $tempRoot "invalid-repourl-skill"
+    $previousErrorActionPreference = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    try {
+        & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -RepoUrl "https://example.com:invalid/catalog/new-project" -Destination $invalidRepoUrlDest 2>$null | Out-Null
+        $invalidRepoUrlCode = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previousErrorActionPreference
+    }
+    $sourceAfterInvalidRepoUrl = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
+    Check "installer rejects malformed RepoUrl without changing source or destination" (($invalidRepoUrlCode -ne 0) -and (-not (Test-Path -LiteralPath $invalidRepoUrlDest)) -and ($sourceBefore -ceq $sourceAfterInvalidRepoUrl))
+
     $installDest = Join-Path $tempRoot "installed-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $installCode = $LASTEXITCODE

@@ -13,7 +13,6 @@ Use this checklist when preparing a New Project Kit repository release. The inst
   - Windows PowerShell 5.1
   - PowerShell 7 on Windows
   - PowerShell 7 on Linux
-  - PowerShell 7 on macOS
   - PSScriptAnalyzer
   - Local Markdown link check
 - [ ] Review known limitations and ensure platform support claims match verified results.

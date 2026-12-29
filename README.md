@@ -154,6 +154,7 @@ The generator does **not** initialize Git by default.
 - Project names containing path separators, invalid characters, or reserved Windows device names are rejected.
 - Existing non-empty folders are protected unless `-Force` is supplied.
 - An existing folder's Git history and staging area are not modified by the generator.
+- Installer updates track their managed package files in `.new-project-kit-manifest.json`. On later updates, unchanged obsolete managed files are removed; modified obsolete files and unrelated user files are preserved. Legacy installs without a manifest are not cleaned automatically because ownership of old files cannot be proven.
 - When `-Git` is used for a newly created folder, the generator initializes Git and stages only the generated project files. A commit is made only if `user.name` and `user.email` are configured.
 
 ## Optional specialist guides

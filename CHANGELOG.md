@@ -6,6 +6,10 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
+- Add requirement-first platform and technology planning, including local/hosted/hybrid delivery decisions.
+- Require inspect-first environment awareness and honest Verified/Reported/Unknown/Unavailable states.
+- Classify dependencies as already installed, required now/later, optional, or deferred/rejected; avoid unnecessary installs.
+- Require approval for large downloads, paid services, elevated permissions, and system-wide changes.
 - Add outcome-driven planning guidance for evaluating meaningful feature requests against product goals, user journeys, scope, quality, and complexity.
 - Connect project outcomes to observable acceptance criteria, roadmap tasks, and verification evidence.
 - Clarify when a compact project brief is sufficient versus when a structured PRD is justified.
@@ -42,4 +46,4 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## Earlier history
 
-Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/new-project-kit/commits/main) for detailed changes before version 10.
+Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the repository commit history for detailed changes before version 10.

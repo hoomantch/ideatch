@@ -40,6 +40,7 @@ Do not treat the sum as an automatic winner. A hard constraint (for example, tar
 - Define ownership of data and interfaces between modules.
 - Prefer explicit contracts and dependency direction over shared mutable state.
 - Avoid speculative microservices, plugin systems, generic frameworks, and premature optimization.
+- For an existing project, preserve its working stack unless a concrete requirement or verified limitation justifies migration.
 
 ## 4. Validate uncertain choices cheaply
 

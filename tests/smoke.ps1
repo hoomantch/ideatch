@@ -194,7 +194,7 @@ try {
     $httpSkill = Join-Path $tempRoot "http-skill"
     New-Item -ItemType Directory -Path $httpSkill | Out-Null
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $httpSkill -Recurse -Force
-    $httpGenerator = Join-Path $httpSkill "scripts\\new-project.ps1"
+    $httpGenerator = Join-Path (Join-Path $httpSkill "scripts") "new-project.ps1"
     $httpSourceFile = Join-Path $httpSkill "source.txt"
     $tcpProbe = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, 0)
     $tcpProbe.Start()
@@ -257,10 +257,10 @@ try {
     $fallbackSkill = Join-Path $tempRoot "fallback-skill"
     New-Item -ItemType Directory -Path $fallbackSkill | Out-Null
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $fallbackSkill -Recurse -Force
-    $fallbackGenerator = Join-Path $fallbackSkill "scripts\\new-project.ps1"
+    $fallbackGenerator = Join-Path (Join-Path $fallbackSkill "scripts") "new-project.ps1"
     $fallbackSourceFile = Join-Path $fallbackSkill "source.txt"
     [System.IO.File]::WriteAllText($fallbackSourceFile, "http://127.0.0.1:1/unreachable`n", (New-Object System.Text.UTF8Encoding($false)))
-    $fallbackCache = Join-Path $fallbackSkill "cache\\templates"
+    $fallbackCache = Join-Path (Join-Path $fallbackSkill "cache") "templates"
     New-Item -ItemType Directory -Path $fallbackCache -Force | Out-Null
     Copy-Item -Path (Join-Path (Join-Path $catalogDir "templates") "*") -Destination $fallbackCache -Force
     $cacheCode = Invoke-Generator -Arguments @("-Name", "CacheFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator

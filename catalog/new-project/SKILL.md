@@ -78,7 +78,19 @@ Load `guides/adaptive-discovery.md` for evidence states, next-best-question sele
 
 The profile is a default, not a rigid rule. Increase rigor when risk rises; reduce ceremony when it adds no value. Explain the selected profile briefly when it materially affects the work.
 
-## 4. Kickoff and project definition
+## 4. Outcome-driven planning
+
+For meaningful feature, scope, or architecture work, load `guides/outcome-driven-planning.md`. Compare the request with the current product outcome, users, primary journeys, agreed scope, quality needs, and existing behavior before planning implementation. Explain duplication, misalignment, or disproportionate complexity constructively and offer a simpler alternative; the user retains final authority after understanding the trade-offs.
+
+Translate accepted work into observable acceptance criteria and a suitable verification method. Connect roadmap tasks to the outcome they serve. Do not treat implementation steps alone (such as adding a table or endpoint) as proof of user value or completion. Keep plans progressive: do not block a safe milestone while specifying the entire product.
+
+Use documentation proportionally:
+- Tiny scripts, one-off automation, and simple static pages need only compact criteria or a brief; no formal PRD by default.
+- Typical projects use the existing `PROJECT.md`, `ROADMAP.md`, and `DECISIONS.md` where useful.
+- Complex multi-role products, interacting workflows, significant integrations/data risks, or expensive decisions may warrant a structured PRD linked from `PROJECT.md`.
+- Avoid duplicating facts across documents. Update only the source-of-truth files affected by a durable change.
+
+## 5. Kickoff and project definition
 
 After creating the folder, offer to continue with kickoff. If accepted:
 
@@ -91,7 +103,7 @@ After creating the folder, offer to continue with kickoff. If accepted:
 
 Ask for approval before writing project files unless the user has clearly authorized implementation.
 
-## 5. Task cycle
+## 6. Task cycle
 
 For each task:
 
@@ -107,7 +119,7 @@ For each task:
 
 Task size is determined by coupling and risk, not a fixed file or line count. Split work when it cannot be understood, reviewed, and verified as one coherent unit.
 
-## 6. Quality and verification
+## 7. Quality and verification
 
 Choose checks appropriate to the project:
 
@@ -120,7 +132,7 @@ Choose checks appropriate to the project:
 
 Never weaken tests or hide failures to make a task appear complete. If a check cannot be run, say why and state what remains unverified. Distinguish clearly between automated verification and manual review.
 
-## 7. Model and context adaptation
+## 8. Model and context adaptation
 
 Adapt output and task decomposition to the agent actually in use:
 
@@ -130,7 +142,7 @@ Adapt output and task decomposition to the agent actually in use:
 - Use tools for deterministic inspection and tests rather than asking the model to infer their results.
 - Never prescribe fixed token budgets, sampling settings, or model-specific behavior unless the user explicitly requests a tested configuration.
 
-## 8. Project memory and handoff
+## 9. Project memory and handoff
 
 - `PROJECT.md`: stable goals, users, constraints, scope, and success criteria.
 - `ROADMAP.md`: current tasks, acceptance criteria, status, blockers, and verification.
@@ -140,7 +152,7 @@ Adapt output and task decomposition to the agent actually in use:
 
 Keep memory concise, current, and non-duplicative. Update only the documents affected by the work. Never store secrets or unnecessary personal data.
 
-## 9. Completion and release
+## 10. Completion and release
 
 A task is done only when:
 - Its acceptance criteria are met.
@@ -150,7 +162,7 @@ A task is done only when:
 
 A release additionally requires the agreed release checks, a clean-enough working tree, documented known issues, and explicit user approval before publishing, tagging, deploying, or other external actions.
 
-## 10. Optional specialist guides
+## 11. Optional specialist guides
 
 Load only the guide that materially helps the current decision; do not read every guide by default. The guides are in `guides/`:
 
@@ -165,7 +177,7 @@ Load only the guide that materially helps the current decision; do not read ever
 
 Use the guide as a reference, then record only relevant decisions and checks in project documents. Do not copy entire guides into the project.
 
-## 11. Troubleshooting and template source
+## 12. Troubleshooting and template source
 
 - Template source is configured in `source.txt`.
 - On download failure, use a valid cache, then bundled templates. Report which source was used.

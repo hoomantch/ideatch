@@ -1,5 +1,9 @@
 # New Project Kit
 
+[![Windows smoke tests](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Skill package](https://img.shields.io/badge/skill%20package-v11-blue)](catalog/index.json)
+
 A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 
 New Project Kit helps an agent turn an idea into a structured, maintainable project. It provides reusable project documents, an adaptive workflow, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
@@ -46,6 +50,14 @@ You can also ask in Indonesian or another language. The skill responds in the us
 ### 3. Continue the project
 
 The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, and `SESSION.md`. The agent uses these files to understand project rules, goals, decisions, progress, and the next action without repeatedly loading the entire conversation.
+
+## Project documentation
+
+- [Changelog](CHANGELOG.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Report a bug](https://github.com/hoomantch/new-project-kit/issues/new?template=bug_report.yml)
 
 ## What is included
 
@@ -161,6 +173,8 @@ Guides are references, not mandatory steps. Load only the guide relevant to the 
 
 See [the guide index](catalog/new-project/guides/README.md).
 
+A historical, hardware-specific reference for Qwen3.5-35B-A3B is preserved in [archive/legacy-v2/REFERENSI-QWEN.md](archive/legacy-v2/REFERENSI-QWEN.md). Treat it as an archived note, not current model advice; verify model versions, quantization, runtime flags, and hardware requirements against current upstream documentation before using it.
+
 ## Template source and offline behavior
 
 The generator resolves templates in this order:
@@ -184,7 +198,7 @@ Run the offline smoke tests from the repository root:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\smoke.ps1
 ```
 
-The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, Git opt-in behavior, and installer coverage.
+The Windows GitHub Actions workflow runs the same smoke tests. Coverage includes catalog integrity, template presence, placeholder replacement, UTF-8 output, overwrite protection, reserved names, local source handling, Git opt-in behavior, and installer coverage. The current CI job targets Windows PowerShell 5.1; cross-platform PowerShell 7 support and deterministic HTTP/cache integration coverage are not yet claimed.
 
 ## Contributing
 

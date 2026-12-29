@@ -145,6 +145,9 @@ try {
     $installOk = ($installCode -eq 0) -and
         (Test-Path -LiteralPath (Join-Path $installDest "SKILL.md")) -and
         (Test-Path -LiteralPath (Join-Path $installDest "guides\project-profiles.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\agent-orchestration.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\project-intelligence.md")) -and
+        (Test-Path -LiteralPath (Join-Path $installDest "guides\continuous-improvement.md")) -and
         (Test-Path -LiteralPath (Join-Path $installDest "scripts\new-project.ps1"))
     Check "installer copies skill and optional guides to destination" $installOk
 } finally {

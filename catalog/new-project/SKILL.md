@@ -130,6 +130,9 @@ Load only the guide that materially helps the current decision; do not read ever
 - `quality-assurance.md`: risk-based testing, independent review, and completion evidence.
 - `local-model-optimization.md`: context efficiency and strategies for local or limited models.
 - `benchmarking.md`: reproducible comparison of workflow and model configurations.
+- `agent-orchestration.md`: safe delegation, coordinator responsibilities, and integration.
+- `project-intelligence.md`: efficient codebase mapping, evidence labels, and freshness.
+- `continuous-improvement.md`: evidence-led workflow improvement with approval safeguards.
 
 Use the guide as a reference, then record only relevant decisions and checks in project documents. Do not copy entire guides into the project.
 

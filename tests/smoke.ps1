@@ -105,6 +105,27 @@ try {
         $codeGit = Invoke-Generator @("-Name", "SmokeGit", "-Location", $tempRoot, "-Git", "-Source", $catalogDir)
         $gitDir = Join-Path (Join-Path $tempRoot "SmokeGit") ".git"
         Check "explicit -Git initializes a repository" (($codeGit -eq 0) -and (Test-Path -LiteralPath $gitDir))
+
+        # Existing repositories must keep their Git metadata and staged changes.
+        $protectedGit = Join-Path $tempRoot "ProtectedGit"
+        New-Item -ItemType Directory -Path $protectedGit | Out-Null
+        & git -C $protectedGit init | Out-Null
+        $gitInitCode = $LASTEXITCODE
+        & git -C $protectedGit config user.name "Smoke Test"
+        & git -C $protectedGit config user.email "smoke@example.invalid"
+        $stagedFile = Join-Path $protectedGit "user-staged.txt"
+        [System.IO.File]::WriteAllText($stagedFile, "keep staged")
+        & git -C $protectedGit add -- user-staged.txt
+        $stagedBefore = @(& git -C $protectedGit diff --cached --name-only)
+        $protectedCode = Invoke-Generator @("-Name", "ProtectedGit", "-Location", $tempRoot, "-Git", "-Force", "-Source", $catalogDir)
+        $stagedAfter = @(& git -C $protectedGit diff --cached --name-only)
+        $gitRoot = (& git -C $protectedGit rev-parse --show-toplevel)
+        $gitStatePreserved = ($gitInitCode -eq 0) -and ($protectedCode -eq 0) -and
+            (Test-Path -LiteralPath (Join-Path $protectedGit ".git")) -and
+            ($gitRoot.TrimEnd("\") -eq $protectedGit.TrimEnd("\")) -and
+            ($stagedBefore.Count -eq 1) -and ($stagedAfter.Count -eq 1) -and
+            ($stagedAfter[0] -eq "user-staged.txt")
+        Check "-Git -Force preserves existing repository and staged changes" $gitStatePreserved
     } else {
         Write-Host "SKIP  explicit -Git test (Git is not installed)" -ForegroundColor Yellow
     }

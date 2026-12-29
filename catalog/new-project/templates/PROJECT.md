@@ -1,43 +1,52 @@
 # PROJECT — <Project Name>
 
-> Phase 1. Source of truth for requirements. Keep it to 1 page or less.
-> Change only when goals/scope change (record it in `DECISIONS.md`).
+> Source of truth for the project's goals and agreed scope. Keep concise; link to detailed specifications only when needed.
 
-- **One-liner**: <for whom, what problem it solves, how>
-- **Status**: DRAFT / APPROVED · **Date**: <YYYY-MM-DD>
-- **Working language**: <language for docs, UI copy, replies — default: the user's language>
-- **Problem & users**: <what is wrong today; who uses it>
-- **Success criteria (measurable)**:
-  1. <...> — evidence: <...>
-  2. <...> — evidence: <...>
+- **Status:** DRAFT / APPROVED
+- **Date:** <YYYY-MM-DD>
+- **Working language:** <language>
+- **Project type:** <application / game / API / automation / research / other>
+- **One-line outcome:** <who needs what outcome and why>
 
-## MVP Scope (max 5 features)
-| ID | Feature | Main behavior ("When … then …") | Priority |
-|----|---------|----------------------------------|----------|
-| F1 | <...> | When <...> then <...> | Must |
-| F2 | <...> | When <...> then <...> | Must |
+## Problem and users
+- **Problem:** <...>
+- **Primary users:** <...>
+- **Current alternatives/workaround:** <...>
 
-## Important Edge & Error Cases
-- <empty/invalid input, boundary values, duplicate data, I/O failure>
+## Success criteria
+| ID | Outcome | Measure / evidence |
+|----|---------|--------------------|
+| S1 | <...> | <how success is observed> |
 
-## Out of Scope (do not build now)
+## Scope
+### Initial release / MVP
+| ID | Feature or capability | Expected behavior | Priority |
+|----|-----------------------|-------------------|----------|
+| F1 | <...> | When <condition>, then <observable result> | MUST |
+
+### Out of scope
 - <...>
-- <...>
 
-## Tech Stack (include versions; mark "TO VERIFY" when unsure)
-| Layer | Choice | Version |
-|-------|--------|---------|
-| Language | <...> | <...> |
-| Framework | <...> | <...> |
-| Database | <...> | <...> |
-| Tests | <...> | <...> |
+## Constraints and requirements
+- **Platforms / environment:** <OS, devices, browsers, runtime>
+- **Budget / operating cost:** <...>
+- **Performance / scale:** <...>
+- **Security / privacy / data:** <...>
+- **Accessibility / localization:** <...>
+- **Compatibility / integration:** <...>
 
-## Constraints & Risks
-- **Environment**: <OS / device> · **Non-functional**: <performance, security, privacy>
-- **Main risk**: <...>
+## Technology choices
+| Layer | Choice | Version / status | Reason |
+|-------|--------|------------------|--------|
+| Language | <...> | TO VERIFY | <...> |
 
-## Definition of Done v1.0
-- All MVP features work and pass their acceptance criteria.
-- The main flow runs from the README in a clean environment.
-- Tests for core logic and critical flows pass; no secrets in the repo.
-- <add if needed>
+## Risks and assumptions
+| Item | Type (risk/assumption) | Impact | Validation / mitigation |
+|------|------------------------|--------|-------------------------|
+| <...> | <...> | <...> | <...> |
+
+## Definition of done
+- Agreed release scope meets its acceptance criteria.
+- Relevant automated and manual checks pass, or remaining gaps are explicitly accepted.
+- Setup, run, and maintenance instructions are accurate.
+- No secrets or unintended user data are included.

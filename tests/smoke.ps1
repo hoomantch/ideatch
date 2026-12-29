@@ -19,8 +19,8 @@ $powerShellArgs = @("-NoProfile")
 if ([System.Environment]::OSVersion.Platform -eq [System.PlatformID]::Win32NT) {
     $powerShellArgs += @("-ExecutionPolicy", "Bypass")
 }
-$catalogDir = Join-Path $root "catalog\new-project"
-$generator = Join-Path $catalogDir "scripts\new-project.ps1"
+$catalogDir = Join-Path (Join-Path $root "catalog") "new-project"
+$generator = Join-Path (Join-Path $catalogDir "scripts") "new-project.ps1"
 $failures = 0
 
 function Check {
@@ -58,12 +58,12 @@ foreach ($rel in @("install.ps1", "catalog\new-project\scripts\new-project.ps1",
 # 2. catalog/index.json is valid and every listed file exists --------------------
 $indexOk = $false
 try {
-    $index = Get-Content -LiteralPath (Join-Path $root "catalog\index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
+    $index = Get-Content -LiteralPath (Join-Path (Join-Path $root "catalog") "index.json") -Raw -Encoding UTF8 | ConvertFrom-Json
     $skillName = [string]$index.skills[0].name
     $missing = @()
-    $skillDir = Join-Path $root ("catalog\" + $skillName)
+$skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
-        if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", "\")))) { $missing += $f }
+        if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
     $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0)
 } catch {
@@ -99,12 +99,12 @@ Check "core skill includes Indonesian project-start trigger phrases" $indonesian
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")
 foreach ($t in $templates) {
-    $p = Join-Path $catalogDir ("templates\" + $t)
+    $p = Join-Path (Join-Path $catalogDir "templates") $t
     $exists = Test-Path -LiteralPath $p
     $hasPlaceholder = $exists -and ([System.IO.File]::ReadAllText($p, [System.Text.Encoding]::UTF8).Contains("<Project Name>"))
     Check ("template has placeholder: " + $t) ($exists -and $hasPlaceholder)
 }
-Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $catalogDir "templates\gitignore.template"))
+Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $catalogDir "templates/gitignore.template"))
 
 # 4. Generator behavior in a temporary folder ------------------------------------
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
@@ -192,7 +192,7 @@ try {
     Check "existing user file preserved when generation is rejected" (($codeExistingProtected -ne 0) -and $sentinelPreserved)
 
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
-    Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
+    Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "SmokeTpl") "SESSION.md")))
 
 
     # Exercise remote download using a deterministic local HTTP server.

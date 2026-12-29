@@ -6,7 +6,7 @@
 
 A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
 
-New Project Kit helps an agent turn an idea into a structured, maintainable project. It provides reusable project documents, an adaptive workflow, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
+New Project Kit helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. v14 adds adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology/dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
 ## Quick start
 
@@ -70,6 +70,12 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 
 ## What is included
 
+- **Adaptive Consultant:** distinguishes real project intent from general questions and examples; asks only high-impact questions.
+- **Modular project profiles:** supports mixed project types, capabilities, and delivery platforms without forcing a fixed stack.
+- **Outcome-driven development:** evaluates meaningful feature requests against product goals and user journeys.
+- **Lifecycle support:** maintains project state from discovery and foundation through development, release, and maintenance.
+- **Requirement-first technology planning:** inspects the environment and avoids unnecessary dependencies and installations.
+- **Evidence-based quality:** connects acceptance criteria to tests, verification evidence, and release go/no-go decisions.
 - **Adaptive workflow:** Quick, Standard, and Critical profiles selected according to project complexity and risk.
 - **Project definition:** goals, users, measurable outcomes, scope, constraints, assumptions, and risks.
 - **Decision log:** durable architecture and technology choices, including trade-offs.
@@ -180,7 +186,11 @@ Guides are references, not mandatory steps. Load only the guide relevant to the 
 
 | Guide | Use it for |
 |---|---|
-| `project-profiles.md` | Project-type checklists and concerns |
+| `project-profiles.md` and `profiles/*` | Modular project classification and domain-specific concerns |
+| `adaptive-discovery.md` | Intent-aware discovery and high-value questions |
+| `outcome-driven-planning.md` | Feature alignment, acceptance criteria, and proportional planning |
+| `platform-dependency-planning.md` | Platform choices, environment inspection, and dependency decisions |
+| `lifecycle-project-intelligence.md` | Project handoffs, iteration, release, and maintenance |
 | `architecture-review.md` | Technology selection and architecture decisions |
 | `quality-assurance.md` | Risk-based testing and completion evidence |
 | `local-model-optimization.md` | Local, quantized, or context-limited coding models |

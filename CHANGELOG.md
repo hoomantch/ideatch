@@ -6,6 +6,10 @@ This project uses the package version in `catalog/index.json`. The current packa
 
 ## [Unreleased]
 
+- Add outcome-driven planning guidance for evaluating meaningful feature requests against product goals, user journeys, scope, quality, and complexity.
+- Connect project outcomes to observable acceptance criteria, roadmap tasks, and verification evidence.
+- Clarify when a compact project brief is sufficient versus when a structured PRD is justified.
+- Improve project and roadmap templates with lightweight outcome traceability.
 - Defer macOS support. The supported platform matrix is Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows/Linux; macOS is excluded from support claims and CI.
 
 ## [13] - 2026-12-29
@@ -34,8 +38,7 @@ This project uses the package version in `catalog/index.json`. The current packa
 - Keep Git initialization opt-in and protect existing repository metadata and staged changes.
 - Reduce unnecessary project-memory updates for small tasks.
 - Improve adaptive workflow guidance, project intelligence, agent orchestration, and evidence-based continuous improvement.
-- Expand Windows PowerShell smoke-test coverage for generator and installer safety.
 
 ## Earlier history
 
-Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, the installer, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/new-project-kit/commits/main) for detailed changes before version 10.
+Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/new-project-kit/commits/main) for detailed changes before version 10.

@@ -383,6 +383,11 @@ try {
     Copy-Item -LiteralPath $installManifestPath -Destination (Join-Path $whatIfManagedDest ".new-project-kit-manifest.json")
     $whatIfStaleFile = Join-Path $whatIfManagedDest "stale.md"
     [System.IO.File]::WriteAllText($whatIfStaleFile, "must remain")
+    $whatIfManifestPath = Join-Path $whatIfManagedDest ".new-project-kit-manifest.json"
+    $whatIfManifest = Get-Content -LiteralPath $whatIfManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $whatIfStaleHash = (Get-FileHash -LiteralPath $whatIfStaleFile -Algorithm SHA256).Hash
+    $whatIfManifest.files = @($whatIfManifest.files) + @([pscustomobject]@{ path = "stale.md"; sha256 = $whatIfStaleHash })
+    [System.IO.File]::WriteAllText($whatIfManifestPath, ($whatIfManifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding($false)))
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfManagedDest -WhatIf 2>$null | Out-Null
     $whatIfManagedCode = $LASTEXITCODE
     Check "installer -WhatIf does not remove existing destination files" (($whatIfManagedCode -eq 0) -and (Test-Path -LiteralPath $whatIfStaleFile))

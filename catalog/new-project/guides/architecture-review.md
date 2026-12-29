@@ -44,18 +44,29 @@ Do not treat the sum as an automatic winner. A hard constraint (for example, tar
 
 ## 4. Validate uncertain choices cheaply
 
-Use a time-boxed spike when documentation cannot answer a critical question. Define the uncertainty, a minimal representative workload/integration, measurable pass/fail threshold, evidence to collect, stop condition, and resulting decision.
+Use a time-boxed spike when documentation cannot answer a critical question. Define:
+- The uncertainty being tested.
+- A minimal representative workload or integration.
+- A measurable pass/fail threshold.
+- What evidence will be collected.
+- A stop condition and the decision that follows.
 
 Do not turn a spike into production code without reviewing its shortcuts and security assumptions.
 
 ## 5. Record an Architecture Decision Record
 
-For consequential choices, add an ADR to DECISIONS.md: context and constraints; chosen option and why; alternatives considered; trade-offs and failure modes; migration or rollback implications; evidence, confidence, and revisit trigger.
+For consequential choices, add an ADR to `DECISIONS.md`:
+- Context and constraints.
+- Chosen option and why.
+- Alternatives considered.
+- Trade-offs and failure modes.
+- Migration or rollback implications.
+- Evidence, confidence, and revisit trigger.
 
-Use PROPOSED when evidence is incomplete. Do not present assumptions as validated facts.
+Use `PROPOSED` when evidence is incomplete. Do not present assumptions as validated facts.
 
 ## 6. Revisit architecture when evidence changes
 
-Re-evaluate only when requirements change, measured bottlenecks appear, operating cost grows, security risk changes, maintenance becomes difficult, or an external dependency becomes unavailable.
+Re-evaluate only when a trigger occurs: requirements change, measured bottlenecks appear, operating cost grows, security risk changes, maintenance becomes difficult, or an external dependency becomes unavailable.
 
 A good architecture is one that meets current needs with acceptable change cost—not the one with the most layers or newest tools.

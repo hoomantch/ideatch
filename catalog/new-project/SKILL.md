@@ -74,7 +74,7 @@ For each task:
 6. Implement the smallest coherent change. Avoid unrelated refactors and dependencies.
 7. Run the most relevant checks after the final edit. Run broader checks when risk or scope warrants it.
 8. Review the diff for regressions, security/privacy issues, maintainability, and unintended scope.
-9. Update the roadmap and handoff with actual results and evidence.
+9. Update project memory only when the task changes durable project facts, roadmap status, decisions, or the next handoff. For small Quick tasks with no lasting project-state change, summarize the result without editing project documents.
 
 Task size is determined by coupling and risk, not a fixed file or line count. Split work when it cannot be understood, reviewed, and verified as one coherent unit.
 

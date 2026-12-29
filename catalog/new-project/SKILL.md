@@ -23,7 +23,7 @@ Use the user's language for conversation and project documents unless they reque
 ## 1. Create the project
 
 - Ask for a project name if it is missing. Location defaults to the current directory; ask only when necessary.
-- Run `scripts/new-project.ps1` from this skill folder. Use `-NoGit` only when requested.
+- Run `scripts/new-project.ps1` from this skill folder. Git is not initialized by default; pass `-Git` only when the user explicitly requests Git initialization and an initial commit. `-NoGit` remains accepted for backward compatibility.
 - Report the exact output path and files created. Do not claim setup succeeded unless the script exits successfully.
 - If the target folder already contains user files, do not overwrite them without explicit approval.
 

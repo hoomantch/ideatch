@@ -121,7 +121,19 @@ A task is done only when:
 
 A release additionally requires the agreed release checks, a clean-enough working tree, documented known issues, and explicit user approval before publishing, tagging, deploying, or other external actions.
 
-## 10. Troubleshooting and template source
+## 10. Optional specialist guides
+
+Load only the guide that materially helps the current decision; do not read every guide by default. The guides are in `guides/`:
+
+- `project-profiles.md`: project-type-specific concerns and checklists.
+- `architecture-review.md`: technology comparison, architecture boundaries, and decision records.
+- `quality-assurance.md`: risk-based testing, independent review, and completion evidence.
+- `local-model-optimization.md`: context efficiency and strategies for local or limited models.
+- `benchmarking.md`: reproducible comparison of workflow and model configurations.
+
+Use the guide as a reference, then record only relevant decisions and checks in project documents. Do not copy entire guides into the project.
+
+## 11. Troubleshooting and template source
 
 - Template source is configured in `source.txt`.
 - On download failure, use a valid cache, then bundled templates. Report which source was used.

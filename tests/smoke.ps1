@@ -174,6 +174,24 @@ try {
     $codeTpl = Invoke-Generator @("-Name", "SmokeTpl", "-Location", $tempRoot, "-NoGit", "-Source", (Join-Path $catalogDir "templates"))
     Check "source may point directly to templates folder" (($codeTpl -eq 0) -and (Test-Path -LiteralPath (Join-Path $tempRoot "SmokeTpl\SESSION.md")))
 
+    $emptyTemplateSource = Join-Path $tempRoot "empty-template-source"
+    New-Item -ItemType Directory -Path $emptyTemplateSource | Out-Null
+    foreach ($f in @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md", "gitignore.template")) {
+        Copy-Item -LiteralPath (Join-Path (Join-Path $catalogDir "templates") $f) -Destination $emptyTemplateSource
+    }
+    [System.IO.File]::WriteAllText((Join-Path $emptyTemplateSource "PROJECT.md"), "")
+    $emptyTemplateProject = Join-Path $tempRoot "EmptyTemplateApp"
+    $emptyTemplateCode = Invoke-Generator @("-Name", "EmptyTemplateApp", "-Location", $tempRoot, "-NoGit", "-Source", $emptyTemplateSource)
+    Check "empty local template rejected before project folder creation" (($emptyTemplateCode -ne 0) -and (-not (Test-Path -LiteralPath $emptyTemplateProject)))
+
+    $protectedTemplateProject = Join-Path $tempRoot "ProtectedTemplateApp"
+    New-Item -ItemType Directory -Path $protectedTemplateProject | Out-Null
+    $protectedTemplateFile = Join-Path $protectedTemplateProject "PROJECT.md"
+    [System.IO.File]::WriteAllText($protectedTemplateFile, "keep existing project")
+    $protectedTemplateCode = Invoke-Generator @("-Name", "ProtectedTemplateApp", "-Location", $tempRoot, "-NoGit", "-Source", $emptyTemplateSource, "-Force")
+    $protectedTemplateAfter = [System.IO.File]::ReadAllText($protectedTemplateFile, [System.Text.Encoding]::UTF8)
+    Check "empty local template rejected before -Force can overwrite project files" (($protectedTemplateCode -ne 0) -and ($protectedTemplateAfter -ceq "keep existing project"))
+
     $whatIfDest = Join-Path $tempRoot "whatif-skill"
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $root "install.ps1") -Destination $whatIfDest -WhatIf 2>$null | Out-Null
     $whatIfCode = $LASTEXITCODE

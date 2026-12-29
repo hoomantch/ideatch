@@ -75,6 +75,12 @@ foreach ($guide in @("agent-orchestration.md", "project-intelligence.md", "conti
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
 }
 Check "core skill references the new optional guides" $referencesAllGuides
+$indonesianTriggers = @("buat proyek baru", "buat project baru", "mulai proyek", "mulai project", "bikin project", "inisialisasi proyek", "siapkan project")
+$indonesianTriggersOk = $true
+foreach ($phrase in $indonesianTriggers) {
+    if (-not $skillText.Contains($phrase)) { $indonesianTriggersOk = $false }
+}
+Check "core skill includes Indonesian project-start trigger phrases" $indonesianTriggersOk
 
 # 3. Templates exist and contain the placeholder --------------------------------
 $templates = @("AGENTS.md", "PROJECT.md", "ROADMAP.md", "DECISIONS.md", "SESSION.md")

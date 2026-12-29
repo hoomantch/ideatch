@@ -25,7 +25,7 @@ By default, the skill is installed to:
 To install somewhere else:
 
 ```powershell
-.\install.ps1 -Destination "D:\OpenCode\skills\new-project"
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Destination "D:\OpenCode\skills\new-project"
 ```
 
 Reload OpenCode if the skill does not appear.

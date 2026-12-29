@@ -1,4 +1,3 @@
 # Template source for the new-project skill.
-# Put one URL line pointing to the skill folder on GitHub (raw), for example:
-# https://raw.githubusercontent.com/USER/REPO/main/catalog/new-project
-# Without a URL (or when offline), the script uses the cache then the local templates/ folder.
+# Raw GitHub URL of the skill folder, written automatically by install.ps1.
+https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project

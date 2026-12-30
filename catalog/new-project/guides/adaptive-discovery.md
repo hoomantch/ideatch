@@ -90,17 +90,11 @@ Discovery is sufficient when the agent can safely perform the next requested act
 
 This does not mean every project decision is settled. Continue discovery progressively as new decisions become relevant. A plan may be partial; label its assumptions and open questions.
 
-## 7. Outcome alignment for feature requests
+## 7. Feature and architecture alignment
 
-For meaningful feature or architecture requests, compare the proposal with the agreed product goals, primary user journeys, MVP scope, quality requirements, and existing decisions.
+Use `outcome-driven-planning.md` for the detailed alignment review, response paths, and acceptance-criteria method. Discovery owns intent, evidence, and the next-best-question decision; outcome-driven planning owns feature evaluation and traceability. Do not duplicate that planning procedure here.
 
-- **Aligned:** recommend the smallest effective implementation and define observable acceptance criteria.
-- **Unclear:** identify the missing outcome; ask one question or propose a reversible prototype.
-- **Duplicative or misaligned:** explain the concrete cost or conflict and offer a better alternative.
-- **Over-complex:** suggest a simpler approach that preserves the desired user outcome.
-- **User chooses otherwise:** respect the user's informed decision, record the trade-off when durable, and proceed unless safety or authorization rules prevent it.
-
-Do not reject an idea merely because it differs from the original plan. Product goals can change; confirm meaningful changes and update the source of truth.
+## 8. Keep the interaction lightweight
 
 ## 8. Keep the interaction lightweight
 

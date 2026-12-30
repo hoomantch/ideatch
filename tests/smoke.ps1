@@ -181,12 +181,24 @@ try {
     Check "non-empty folder rejected without -Force" ($codeExisting -ne 0)
 
     Add-Content -LiteralPath (Join-Path $proj ".gitignore") -Value "# keep-me"
+    $projectBeforeForce = [System.IO.File]::ReadAllText((Join-Path $proj "PROJECT.md"), [System.Text.Encoding]::UTF8)
+    [System.IO.File]::WriteAllText((Join-Path $proj "PROJECT.md"), "user-authored project data")
     $codeForce = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir, "-Force")
     $gi = [System.IO.File]::ReadAllText((Join-Path $proj ".gitignore"), [System.Text.Encoding]::UTF8)
-    Check "-Force overwrites templates and keeps .gitignore" (($codeForce -eq 0) -and $gi.Contains("# keep-me"))
+    $projectBackups = @(Get-ChildItem -LiteralPath (Join-Path $proj ".ideatch-backups") -Recurse -File -ErrorAction SilentlyContinue)
+    $userProjectBackup = $false
+    foreach ($backup in $projectBackups) { if ([System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8) -ceq "user-authored project data") { $userProjectBackup = $true } }
+    Check "-Force backs up user-authored documents before overwrite and keeps .gitignore" (($codeForce -eq 0) -and $gi.Contains("# keep-me") -and $userProjectBackup)
 
     $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "reserved Windows name rejected" ($codeReserved -ne 0)
+    $codeWindowsInvalid = Invoke-Generator @("-Name", "bad:name", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "Windows-invalid filename characters rejected on every OS" ($codeWindowsInvalid -ne 0)
+    $codeRelativeLocation = Invoke-Generator @("-Name", "RelativeLocation", "-Location", ".", "-NoGit", "-Source", $catalogDir)
+    Check "relative project locations rejected" ($codeRelativeLocation -ne 0)
+    $skillInternalLocation = Join-Path $catalogDir "skill-output"
+    $codeSkillInternal = Invoke-Generator @("-Name", "UnsafeNested", "-Location", $skillInternalLocation, "-NoGit", "-Source", $catalogDir)
+    Check "project location inside skill folder rejected" ($codeSkillInternal -ne 0)
 
     $codePathLike = Invoke-Generator @("-Name", "..\\Outside", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "path-like project name rejected" ($codePathLike -ne 0)
@@ -270,12 +282,16 @@ try {
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $fallbackSkill -Recurse -Force
     $fallbackGenerator = Join-Path (Join-Path $fallbackSkill "scripts") "new-project.ps1"
     $fallbackSourceFile = Join-Path $fallbackSkill "source.txt"
-    [System.IO.File]::WriteAllText($fallbackSourceFile, "http://127.0.0.1:1/unreachable`n", (New-Object System.Text.UTF8Encoding($false)))
+    $fallbackUrl = "http://127.0.0.1:1/unreachable"
+    [System.IO.File]::WriteAllText($fallbackSourceFile, $fallbackUrl + "`n", (New-Object System.Text.UTF8Encoding($false)))
     $fallbackCache = Join-Path (Join-Path $fallbackSkill "cache") "templates"
     New-Item -ItemType Directory -Path $fallbackCache -Force | Out-Null
     Copy-Item -Path (Join-Path (Join-Path $catalogDir "templates") "*") -Destination $fallbackCache -Force
+    [System.IO.File]::WriteAllText((Join-Path $fallbackCache ".source-url"), $fallbackUrl + "`n", (New-Object System.Text.UTF8Encoding($false)))
     $cacheCode = Invoke-Generator -Arguments @("-Name", "CacheFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
-    Check "generator falls back to a valid local cache after HTTP failure" (($cacheCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "CacheFallbackApp") "SESSION.md")))
+    Check "generator uses cache only when its source URL matches" (($cacheCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "CacheFallbackApp") "SESSION.md")))
+    $explicitMismatchCode = Invoke-Generator -Arguments @("-Name", "ExplicitSourceFailure", "-Location", $tempRoot, "-Source", "http://127.0.0.1:1/different") -ScriptPath $fallbackGenerator
+    Check "failed explicit source exits with error instead of using stale cache" ($explicitMismatchCode -ne 0)
     Remove-Item -LiteralPath $fallbackCache -Recurse -Force
     $bundledCode = Invoke-Generator -Arguments @("-Name", "BundledFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
     Check "generator falls back to bundled templates when cache is unavailable" (($bundledCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "BundledFallbackApp") "SESSION.md")))
@@ -362,6 +378,14 @@ try {
     }
     $installOk = ($installCode -eq 0) -and $installedPackageOk
     Check "installer copies every catalog-listed package file" $installOk
+    $installedSkillPath = Join-Path $installDest "SKILL.md"
+    [System.IO.File]::WriteAllText($installedSkillPath, "user customized skill")
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    $modifiedInstallCode = $LASTEXITCODE
+    $installerBackups = @(Get-ChildItem -LiteralPath (Join-Path $installDest ".ideatch-backups") -Recurse -File -ErrorAction SilentlyContinue)
+    $customSkillBackup = $false
+    foreach ($backup in $installerBackups) { if ([System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8) -ceq "user customized skill") { $customSkillBackup = $true } }
+    Check "installer backs up locally modified managed files before updating" (($modifiedInstallCode -eq 0) -and $customSkillBackup)
 
     $installManifestPath = Join-Path $installDest ".new-project-kit-manifest.json"
     $installManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json

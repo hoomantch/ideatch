@@ -2,7 +2,7 @@
   "skills": [
     {
       "name": "new-project",
-      "version": "14",
+      "version": "1.0.0",
       "files": [
         "SKILL.md",
         "source.txt",

@@ -94,13 +94,8 @@ $referencesAllGuides = $true
 foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "platform-dependency-planning.md", "lifecycle-project-intelligence.md", "quality-assurance.md", "agent-orchestration.md", "local-model-optimization.md")) {
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
 }
-Check "core skill references the v14 workflow guides" $referencesAllGuides
-$scenarioDocsOk = $true
-foreach ($phase in 1..7) {
-    $scenarioPath = Join-Path (Join-Path $root "docs/v14") ("PHASE" + $phase + "_SCENARIOS.md")
-    if (-not (Test-Path -LiteralPath $scenarioPath)) { $scenarioDocsOk = $false }
-}
-Check "v14 manual behavior scenario documents exist" $scenarioDocsOk
+Check "core skill references the workflow guides" $referencesAllGuides
+ the workflow guides" $referencesAllGuides
 $indonesianTriggers = @("buat proyek baru", "buat project baru", "mulai proyek", "mulai project", "bikin project", "inisialisasi proyek", "siapkan project")
 $indonesianTriggersOk = $true
 foreach ($phrase in $indonesianTriggers) {

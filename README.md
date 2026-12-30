@@ -6,7 +6,7 @@
 
 **Build Better, Together.** Ideatch is an adaptive AI development partner for turning ideas into well-planned, maintainable software. It coordinates discovery, planning, implementation, and verification through OpenCode and other coding agents.
 
-Ideatch helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. The 1.0 release brings adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology and dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
+Ideatch helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. The 1.1 release strengthens data protection during generation and updates, uses version-matched bundled templates by default, and streamlines the core skill for lighter local models. It also brings adaptive discovery, modular project profiles, outcome-driven planning, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
 ## Quick start
 
@@ -83,7 +83,7 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 - **Evidence-based roadmap:** milestones, acceptance criteria, verification, blockers, and progress.
 - **Agent instructions:** safe change control, tool-aware behavior, and honest completion reporting.
 - **Session handoff:** a concise record of current state and the next useful action.
-- **Project generator:** downloads templates, uses a local cache when available, and falls back to bundled templates.
+- **Project generator:** uses bundled version-matched templates by default; backs up existing documents before `-Force` replacement and only uses a remote cache for its exact source URL. An explicitly selected source failure is an error.
 - **Optional specialist guides:** architecture, QA, local-model optimization, benchmarking, orchestration, and project intelligence.
 
 ## Repository structure
@@ -105,7 +105,8 @@ ideatch/
 │       │   └── new-project.ps1     # Project generator
 │       └── templates/              # Files copied into new projects
 ├── tests/
-│   └── smoke.ps1                  # Offline generator/installer tests
+│   ├── smoke.ps1                  # Offline generator/installer tests
+│   └── agent-scenarios.md         # Manual with/without-skill behavior scenarios
 ├── install.ps1                     # Installs or updates the skill
 ├── LICENSE
 ├── CONTRIBUTING.md

@@ -95,7 +95,6 @@ foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "pla
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
 }
 Check "core skill references the workflow guides" $referencesAllGuides
- the workflow guides" $referencesAllGuides
 $indonesianTriggers = @("buat proyek baru", "buat project baru", "mulai proyek", "mulai project", "bikin project", "inisialisasi proyek", "siapkan project")
 $indonesianTriggersOk = $true
 foreach ($phrase in $indonesianTriggers) {

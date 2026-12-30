@@ -16,7 +16,7 @@ Requirements: **Windows PowerShell 5.1** on Windows, or **PowerShell 7** on Wind
 
 ```powershell
 git clone https://github.com/hoomantch/ideatch.git
-cd new-project-kit
+cd ideatch
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 

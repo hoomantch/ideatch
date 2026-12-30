@@ -65,7 +65,6 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 
 - [Changelog](CHANGELOG.md)
 - [Contributing guide](CONTRIBUTING.md)
-- [Release checklist](RELEASE_CHECKLIST.md)
 - [Security policy](SECURITY.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Report a bug](https://github.com/hoomantch/ideatch/issues/new?template=bug_report.yml)

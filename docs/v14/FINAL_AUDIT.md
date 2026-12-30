@@ -1,4 +1,4 @@
-# New Project Kit v14 — Final Regression Audit
+# Ideatch v14 — Final Regression Audit
 
 - **Audit scope:** installable package integrity, v13 safety regression protection, documentation consistency, platform support claims, and CI coverage.
 - **Package version:** 14

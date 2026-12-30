@@ -71,11 +71,11 @@ $skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
         if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
-    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "1.0.0")
+    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "1.1.0")
 } catch {
     $indexOk = $false
 }
-Check "catalog/index.json valid, v1.0.0, unique, and all listed files exist" $indexOk
+Check "catalog/index.json valid, v1.1.0, unique, and all listed files exist" $indexOk
 $guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md", "guides/adaptive-discovery.md", "guides/outcome-driven-planning.md", "guides/platform-dependency-planning.md", "guides/lifecycle-project-intelligence.md", "guides/profiles/README.md", "guides/profiles/game.md", "guides/profiles/website-content.md", "guides/profiles/web-app-saas.md", "guides/profiles/commerce-operations.md", "guides/profiles/desktop-mobile.md", "guides/profiles/automation-backend.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {
@@ -89,6 +89,7 @@ foreach ($doc in $communityDocs) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $doc))) { $communityDocsOk = $false }
 }
 Check "open-source contribution and policy documents exist" $communityDocsOk
+Check "agent behavior scenario matrix covers inquiry, small, large, and continuation" ((Test-Path -LiteralPath (Join-Path $root "tests/agent-scenarios.md")) -and (([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")) -match "A1 — General question") -and ([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")) -match "A4 — Continue existing project")))
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
 Check "Agent Skills metadata name matches the lowercase folder name" ($skillText -match "(?m)^name: new-project$")
 Check "core skill is concise (under 8 KB)" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8192)

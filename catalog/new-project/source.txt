@@ -1,3 +1,3 @@
 # Template source for the new-project skill.
 # Raw GitHub URL of the skill folder, written automatically by install.ps1.
-https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project
+https://raw.githubusercontent.com/hoomantch/ideatch/main/catalog/new-project

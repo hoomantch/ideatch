@@ -1,58 +1,37 @@
 # AGENT RULES — <Project Name>
 
-> These instructions are model- and tool-agnostic. Follow the actual capabilities available in the current environment.
+> Aturan kerja proyek. Untuk proyek kecil, gunakan bagian inti saja dan hapus bagian opsional yang tidak relevan. / For small projects, keep only the essentials and delete irrelevant optional sections.
 
-## Project Commands
-- Install: `TODO`
-- Run: `TODO`
-- Test: `TODO`
-- Lint/typecheck/build: `TODO`
+## Project commands / Perintah
+- Run: <verified command or "not configured">
+- Test: <verified command or "not configured">
 
-Do not invent commands. Mark unavailable or unverified commands clearly.
+Never invent commands. Verify them before recording.
 
-## Read First
-Read `AGENTS.md`, then the relevant parts of `PROJECT.md`, `ROADMAP.md`, `DECISIONS.md`, and `SESSION.md`. Inspect source files before editing. If instructions conflict with the user's latest explicit request, surface the conflict and ask when the impact is material.
+## Working rules / Aturan kerja
+1. Reply in the user's language. Follow the user's latest explicit requirements.
+2. Inspect relevant files, project state, and existing conventions before editing.
+3. Clarify the intended outcome; state assumptions and observable acceptance criteria.
+4. Plan the smallest coherent change. Avoid unrelated refactors and unnecessary dependencies.
+5. Ask before destructive, costly, externally visible, security-sensitive, or hard-to-reverse actions. Do not repeat approval for routine work already authorized.
+6. Protect user data. Never overwrite, delete, publish, deploy, or modify files outside the project without explicit permission.
+7. Add or update a regression test for behavior changes when practical.
+8. Run relevant checks after the final edit and review the diff.
 
-## Choose the right level of process
-- **Quick:** small, reversible, low-risk changes. Clarify only what is necessary, implement, run a focused check, summarize.
-- **Standard:** normal features and project work. Explore, plan, define acceptance criteria, test/check, implement, verify, review, update memory.
-- **Critical:** security, privacy, sensitive data, money, safety, production, destructive or hard-to-reverse work. Add risk analysis, backup/rollback, explicit approval, and independent verification where possible.
+## Risk level / Tingkat risiko
+- **Quick:** small, reversible work; focused check and concise summary.
+- **Standard:** explore, plan, acceptance criteria, implementation, verification, and review.
+- **Critical:** data, security, money, safety, production, destructive, or irreversible work; add risk review, backup/rollback, explicit approval, and independent verification where possible.
 
-Use the lightest safe process. Do not impose fixed file-count, line-count, token, or session limits. Split work when scope, coupling, or risk makes review and verification difficult.
+Use the lightest safe process. One accountable coordinator is the default; delegate only when available tools make it useful.
 
-## Task workflow
-1. Understand the requested outcome and identify assumptions.
-2. Explore relevant files and existing conventions; never invent repository contents.
-3. Define observable acceptance criteria and a verification method.
-4. Plan the smallest coherent change and identify risks.
-5. Ask before consequential, destructive, ambiguous, or out-of-scope changes. Routine implementation already authorized by the user does not need repeated approval.
-6. Add a failing test or reproducible case before behavior changes when practical. Do not force test-first for docs, design exploration, or cases where no meaningful test exists; use an appropriate checklist instead.
-7. Implement only the agreed scope. Avoid unrelated refactors and new dependencies.
-8. Run relevant checks after the final edit; broaden checks according to risk.
-9. Review the diff and update affected project memory.
+## Project memory / Catatan proyek
+- `PROJECT.md`: goals, users, scope, constraints.
+- `ROADMAP.md`: active outcomes, status, acceptance criteria, verification.
+- `DECISIONS.md`: durable choices and trade-offs.
+- `SESSION.md`: current state, checks, blockers, next action.
 
-## Safety and change control
-- Never expose, commit, or log secrets. Use environment variables and safe example files.
-- Do not run destructive commands, delete user data, overwrite existing work, deploy, publish, or force-push without explicit permission.
-- Inspect Git status before staging. Stage only intended files; do not blindly use `git add -A` in an existing project.
-- Do not change tests merely to silence failures. Explain flaky or unavailable checks.
-- Do not change schemas, dependencies, security boundaries, or deployment configuration without documenting impact and obtaining approval when consequential.
-- Do not edit outside the project directory without permission.
+Use status values consistently: TODO / IN PROGRESS / BLOCKED / DONE. Update only information that changed. Remove unused sections and placeholders; never present placeholders as facts.
 
-## Verification and honesty
-- Report exact checks run and their outcomes. Include exit codes when available.
-- A successful command is not proof that all behavior is correct; state the scope of verification.
-- Never claim something was tested, built, or deployed unless it actually was.
-- If blocked, report the blocker and the next safe diagnostic step.
-- Fix root causes; do not add speculative retries, sleeps, or broad exception suppression.
-
-## Memory
-- Keep `PROJECT.md` for stable requirements and constraints.
-- Keep `ROADMAP.md` for active work and acceptance criteria.
-- Keep `DECISIONS.md` for consequential decisions only.
-- Rewrite `SESSION.md` as a concise handoff after meaningful work.
-- Update only files whose information changed; avoid duplicating the same facts across documents.
-
-## Communication
-Reply in the user's language. Be concise and concrete:
-**Outcome → files/areas changed → verification and evidence → remaining risks/next step.**
+## Verification and communication / Verifikasi dan komunikasi
+Record exact checks and results. Distinguish PASS, FAIL, and NOT RUN. Never claim unverified work is complete. Summarize: outcome, files changed, evidence, remaining risks, next step.

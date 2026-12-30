@@ -1,44 +1,25 @@
 # ROADMAP — <Project Name>
 
-> Keep this board current. Prefer user-value slices that can be independently reviewed and verified.
+> Track user outcomes and verifiable work. Hapus bagian yang tidak relevan. / Delete irrelevant sections.
 
-## Project status
+## Status
 - **Stage:** DISCOVERY / FOUNDATION / MVP / HARDENING / RELEASE / MAINTENANCE
-- **Workflow profile:** QUICK / STANDARD / CRITICAL
-- **Last updated:** <YYYY-MM-DD>
-- **Progress:** <done> / <total>
+- **Workflow:** QUICK / STANDARD / CRITICAL
+- **Updated:** <YYYY-MM-DD>
 
-## Milestones
-| ID | Outcome / requirement | Exit criteria | Status |
-|----|----------------------|---------------|--------|
-| M1 | <O1 or user-visible outcome> | <observable result> | TODO |
+## Milestones and tasks
+| ID | Outcome / task | Acceptance criteria | Verification | Status |
+|---|---|---|---|---|
+| T1 | <user-visible outcome> | <observable pass condition> | <command or checklist> | TODO |
 
-## Task board
-| ID | Milestone | Outcome link | Task / outcome | Acceptance criteria | Verification | Risk | Status |
-|----|-----------|--------------|----------------|---------------------|--------------|------|--------|
-| T1 | M1 | O1 | <one coherent outcome> | <observable pass condition> | <command or checklist> | LOW | TODO |
+Status: TODO / IN PROGRESS / BLOCKED / DONE.
 
-Status: TODO / IN PROGRESS / BLOCKED / DONE. Keep only genuinely active work IN PROGRESS.
+## Blockers and deferred work (optional)
+- <Issue, impact, next action; delete if none>
 
-## Task readiness
-Before starting, confirm:
-- [ ] The user value and scope are clear.
-- [ ] Acceptance criteria can be observed.
-- [ ] Dependencies and important decisions are resolved or recorded.
-- [ ] A suitable verification method exists.
-- [ ] Risks and rollback needs are understood.
+## Verification log (optional)
+| Date | Check | Result and evidence |
+|---|---|---|
+| <date> | <command/check> | PASS / FAIL / NOT RUN — <evidence> |
 
-Split a task when it is too coupled, risky, or broad to review and verify confidently. Do not split mechanically by file count or line count.
-
-## Verification log
-| Date | Task | Check / method | Result and evidence |
-|------|------|---------------|---------------------|
-| <date> | <ID> | <command/checklist> | <PASS/FAIL, exit code, relevant output> |
-
-## Risks, blockers, and known issues
-| Item | Impact | Mitigation / next action | Owner |
-|------|--------|--------------------------|-------|
-| <...> | <...> | <...> | <...> |
-
-## Deferred ideas
-- <Useful ideas outside the current milestone; do not silently add them to MVP.>
+Keep tasks independently reviewable. Do not mark DONE without evidence. Remove unused rows and placeholders.

@@ -6,7 +6,7 @@
 
 **Build Better, Together.** Ideatch is an adaptive AI development partner for turning ideas into well-planned, maintainable software. It coordinates discovery, planning, implementation, and verification through OpenCode and other coding agents.
 
-New Project Kit helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. v14 adds adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology/dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
+Ideatch helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. v14 adds adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology/dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
 ## Quick start
 
@@ -54,6 +54,8 @@ Help me define the MVP and choose an appropriate workflow.
 ```
 
 You can also ask in Indonesian or another language. The skill responds in the user's language unless requested otherwise.
+
+> **Naming note:** Ideatch is the product and repository brand. The installable OpenCode skill keeps its existing command name, `new-project`, so existing workflows and local installations remain compatible.
 
 ### 3. Continue the project
 

@@ -122,7 +122,7 @@ ideatch/
 - Change generator behavior in `catalog/new-project/scripts/new-project.ps1`.
 - Add or revise optional references in `catalog/new-project/guides/`.
 - Update the skill package file list and version in `catalog/index.json` when the installable package changes.
-- Keep old editions under `archive/`; do not edit archived copies as a substitute for updating the active package.
+- Keep the active package canonical under `catalog/new-project/`; superseded drafts are retained in Git history, not copied into the installable package.
 
 ## Adaptive workflow
 

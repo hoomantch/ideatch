@@ -2,7 +2,7 @@
 
 [![PowerShell CI](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skill package](https://img.shields.io/badge/skill%20package-v1.0.0-blue)](catalog/index.json)
+[![Skill package](https://img.shields.io/badge/skill%20package-v1.1.0-blue)](catalog/index.json)
 
 **Build Better, Together.** Ideatch is an adaptive AI development partner for turning ideas into well-planned, maintainable software. It coordinates discovery, planning, implementation, and verification through OpenCode and other coding agents.
 

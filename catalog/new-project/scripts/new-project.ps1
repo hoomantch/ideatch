@@ -63,7 +63,8 @@ if ([string]::IsNullOrWhiteSpace($Name)) {
 }
 $Name = $Name.Trim()
 $invalidChars = [System.IO.Path]::GetInvalidFileNameChars()
-if (($Name.IndexOfAny($invalidChars) -ge 0) -or ($Name -match "[<>:" + [char]34 + "/\\|?*]")) {
+$windowsInvalidPattern = '[<>:`"/\\|?*]'
+if (($Name.IndexOfAny($invalidChars) -ge 0) -or ($Name -match $windowsInvalidPattern)) {
     throw "Project name contains invalid characters: $Name"
 }
 if ($Name.EndsWith(".") -or $Name.EndsWith(" ")) {

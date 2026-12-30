@@ -89,18 +89,13 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 
 ## Repository structure
 
-The repository separates the **active skill package**, **repository tooling**, **tests**, and **historical editions**.
+The repository keeps the active skill, installer, tests, and contributor information at the top level. Historical development drafts and superseded snapshots are preserved in Git history rather than shipped as extra folders.
 
 ```text
 ideatch/
 ├── .github/
 │   └── workflows/
 │       └── windows-smoke.yml       # Windows PowerShell CI
-├── archive/                        # Historical editions; not used by installer
-│   ├── legacy-v2/
-│   └── legacy-v3-id/
-├── docs/                           # Development records and design history
-│   └── v14/                        # Internal implementation and scenario records
 ├── catalog/
 │   ├── index.json                  # OpenCode skill catalog and package version
 │   └── new-project/                # Canonical, installable skill package
@@ -207,8 +202,6 @@ Guides are references, not mandatory steps. Load only the guide relevant to the 
 | `continuous-improvement.md` | Improving workflows using evidence and approval safeguards |
 
 See [the guide index](catalog/new-project/guides/README.md).
-
-A historical, hardware-specific reference for Qwen3.5-35B-A3B is preserved in [archive/legacy-v2/REFERENSI-QWEN.md](archive/legacy-v2/REFERENSI-QWEN.md). Treat it as an archived note, not current model advice; verify model versions, quantization, runtime flags, and hardware requirements against current upstream documentation before using it.
 
 ## Template source and offline behavior
 

@@ -1,4 +1,0 @@
-# Sumber template skill buat-proyek.
-# Isi satu baris URL folder skill di GitHub (raw), contoh:
-# https://raw.githubusercontent.com/NAMA/REPO/main/catalog/buat-proyek
-# Tanpa URL (atau saat offline), script memakai cache lalu template lokal di folder templates/.

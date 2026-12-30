@@ -67,4 +67,4 @@ jobs:
       - name: Check local Markdown links
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --offline --verbose --no-progress README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md catalog/new-project/SKILL.md catalog/new-project/guides/README.md archive/legacy-v2/REFERENSI-QWEN.md
+          args: --offline --verbose --no-progress README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md catalog/new-project/SKILL.md catalog/new-project/guides/README.md

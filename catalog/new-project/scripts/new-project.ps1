@@ -234,17 +234,18 @@ if (-not [System.IO.Path]::IsPathRooted($Location)) {
     throw "Location must be an absolute path: $Location"
 }
 
+$skillFull = [System.IO.Path]::GetFullPath($skillDir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+$locationCheck = [System.IO.Path]::GetFullPath($Location).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+$skillPrefix = $skillFull + [System.IO.Path]::DirectorySeparatorChar
+if ([string]::Equals($locationCheck, $skillFull, [System.StringComparison]::OrdinalIgnoreCase) -or $locationCheck.StartsWith($skillPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "Project location cannot be inside the Ideatch skill folder: $locationCheck"
+}
+
 # --- Prepare the target folder ---------------------------------------------
 if (-not (Test-Path -LiteralPath $Location)) {
     New-Item -ItemType Directory -Path $Location -Force | Out-Null
 }
 $locationFull = (Resolve-Path -LiteralPath $Location).Path
-$skillFull = [System.IO.Path]::GetFullPath($skillDir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-$locationCheck = [System.IO.Path]::GetFullPath($locationFull).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
-$skillPrefix = $skillFull + [System.IO.Path]::DirectorySeparatorChar
-if ([string]::Equals($locationCheck, $skillFull, [System.StringComparison]::OrdinalIgnoreCase) -or $locationCheck.StartsWith($skillPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
-    throw "Project location cannot be inside the Ideatch skill folder: $locationCheck"
-}
 $projectDir = Join-Path $locationFull $Name
 
 $createdProjectFolder = $false

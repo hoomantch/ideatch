@@ -2,11 +2,11 @@
 
 [![PowerShell CI](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Skill package](https://img.shields.io/badge/skill%20package-v14-blue)](catalog/index.json)
+[![Skill package](https://img.shields.io/badge/skill%20package-v1.0.0-blue)](catalog/index.json)
 
 **Build Better, Together.** Ideatch is an adaptive AI development partner for turning ideas into well-planned, maintainable software. It coordinates discovery, planning, implementation, and verification through OpenCode and other coding agents.
 
-Ideatch helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. v14 adds adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology/dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
+Ideatch helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. The 1.0 release brings adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology and dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
 ## Quick start
 
@@ -99,6 +99,8 @@ ideatch/
 ├── archive/                        # Historical editions; not used by installer
 │   ├── legacy-v2/
 │   └── legacy-v3-id/
+├── docs/                           # Development records and design history
+│   └── v14/                        # Internal implementation and scenario records
 ├── catalog/
 │   ├── index.json                  # OpenCode skill catalog and package version
 │   └── new-project/                # Canonical, installable skill package
@@ -112,6 +114,9 @@ ideatch/
 │   └── smoke.ps1                  # Offline generator/installer tests
 ├── install.ps1                     # Installs or updates the skill
 ├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
 └── README.md
 ```
 

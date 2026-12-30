@@ -389,13 +389,20 @@ try {
     $installOk = ($installCode -eq 0) -and $installedPackageOk
     Check "installer copies every catalog-listed package file" $installOk
     $installedSkillPath = Join-Path $installDest "SKILL.md"
+    $installedSourcePath = Join-Path $installDest "source.txt"
     [System.IO.File]::WriteAllText($installedSkillPath, "user customized skill")
+    [System.IO.File]::WriteAllText($installedSourcePath, "https://example.invalid/custom-templates")
     & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
     $modifiedInstallCode = $LASTEXITCODE
     $installerBackups = @(Get-ChildItem -LiteralPath (Join-Path $installDest ".ideatch-backups") -Recurse -File -ErrorAction SilentlyContinue)
     $customSkillBackup = $false
-    foreach ($backup in $installerBackups) { if ([System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8) -ceq "user customized skill") { $customSkillBackup = $true } }
-    Check "installer backs up locally modified managed files before updating" (($modifiedInstallCode -eq 0) -and $customSkillBackup)
+    $customSourceBackup = $false
+    foreach ($backup in $installerBackups) {
+        $backupText = [System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8)
+        if ($backupText -ceq "user customized skill") { $customSkillBackup = $true }
+        if ($backupText -ceq "https://example.invalid/custom-templates") { $customSourceBackup = $true }
+    }
+    Check "installer backs up modified SKILL.md and customized source.txt before updating" (($modifiedInstallCode -eq 0) -and $customSkillBackup -and $customSourceBackup)
 
     $installManifestPath = Join-Path $installDest ".new-project-kit-manifest.json"
     $installManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json

@@ -90,6 +90,9 @@ foreach ($doc in $communityDocs) {
 }
 Check "open-source contribution and policy documents exist" $communityDocsOk
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
+Check "Agent Skills metadata name matches the lowercase folder name" ($skillText -match "(?m)^name: new-project$")
+Check "core skill is concise (under 8 KB)" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8192)
+Check "core skill classifies intent before project creation and requires absolute workspace" (($skillText.IndexOf("## 1. Classify intent") -lt $skillText.IndexOf("## 4. Create a project safely")) -and $skillText.Contains("absolute workspace path"))
 $referencesAllGuides = $true
 foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "platform-dependency-planning.md", "lifecycle-project-intelligence.md", "quality-assurance.md", "agent-orchestration.md", "local-model-optimization.md")) {
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
@@ -268,7 +271,7 @@ try {
     [System.IO.File]::WriteAllText($httpSourceFile, "http://127.0.0.1:$httpPort`n", (New-Object System.Text.UTF8Encoding($false)))
     $httpCode = -1
     if ($httpReady) {
-        $httpCode = Invoke-Generator -Arguments @("-Name", "HttpDownloadApp", "-Location", $tempRoot) -ScriptPath $httpGenerator
+        $httpCode = Invoke-Generator -Arguments @("-Name", "HttpDownloadApp", "-Location", $tempRoot, "-Source", ("http://127.0.0.1:" + $httpPort)) -ScriptPath $httpGenerator
     }
     $httpProject = Join-Path $tempRoot "HttpDownloadApp"
     Check "generator downloads all templates over HTTP" (($httpReady) -and ($httpCode -eq 0) -and (Test-Path -LiteralPath (Join-Path $httpProject "SESSION.md")))
@@ -281,6 +284,9 @@ try {
     New-Item -ItemType Directory -Path $fallbackSkill | Out-Null
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $fallbackSkill -Recurse -Force
     $fallbackGenerator = Join-Path (Join-Path $fallbackSkill "scripts") "new-project.ps1"
+    $fallbackBundled = Join-Path $fallbackSkill "templates"
+    $fallbackBundledBackup = Join-Path $fallbackSkill "templates-disabled"
+    Move-Item -LiteralPath $fallbackBundled -Destination $fallbackBundledBackup
     $fallbackSourceFile = Join-Path $fallbackSkill "source.txt"
     $fallbackUrl = "http://127.0.0.1:1/unreachable"
     [System.IO.File]::WriteAllText($fallbackSourceFile, $fallbackUrl + "`n", (New-Object System.Text.UTF8Encoding($false)))
@@ -293,6 +299,7 @@ try {
     $explicitMismatchCode = Invoke-Generator -Arguments @("-Name", "ExplicitSourceFailure", "-Location", $tempRoot, "-Source", "http://127.0.0.1:1/different") -ScriptPath $fallbackGenerator
     Check "failed explicit source exits with error instead of using stale cache" ($explicitMismatchCode -ne 0)
     Remove-Item -LiteralPath $fallbackCache -Recurse -Force
+    Move-Item -LiteralPath $fallbackBundledBackup -Destination $fallbackBundled
     $bundledCode = Invoke-Generator -Arguments @("-Name", "BundledFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
     Check "generator falls back to bundled templates when cache is unavailable" (($bundledCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "BundledFallbackApp") "SESSION.md")))
 

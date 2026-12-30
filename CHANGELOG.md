@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the installable New Project Kit package are documented here.
+All notable changes to the installable Ideatch package are documented here.
 
 This project uses the package version in `catalog/index.json`. The current package version is **14**.
 
@@ -50,4 +50,4 @@ Future changes after v14 will be recorded here.
 
 ## Earlier history
 
-Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/new-project-kit/commits/main) for detailed changes before version 10.
+Earlier iterations introduced the adaptive Quick / Standard / Critical workflow, reusable project-memory templates, specialist guides, the project generator, and Windows PowerShell smoke tests. See the [repository commit history](https://github.com/hoomantch/ideatch/commits/main) for detailed changes before version 10.

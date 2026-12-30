@@ -23,11 +23,9 @@ Examples become requirements only when the user adopts them. A feature suggestio
 - **Standard:** inspect relevant project files; define outcome, scope, acceptance criteria, plan, and verification. Use `PROJECT.md`, `ROADMAP.md`, and `DECISIONS.md` only as needed.
 - **Critical:** for security, privacy, financial, safety, production, destructive, or hard-to-reverse work, add risk analysis, backup/rollback, explicit approval, and independent verification where possible.
 
-Use one accountable coordinator by default. Delegate only when tools actually support it and coordination provides value.
-
 ## 3. Discover only what changes the next step
 
-Understand the immediate outcome, users, main workflow, project/domain type, capabilities, delivery platform, constraints, risk, existing environment, and lifecycle stage. Keep product type, capabilities, and platform separate. Recommend defaults; do not make users choose technical details they cannot assess. Ask one high-impact question at a time and proceed with visible, reversible assumptions when safe.
+Understand the immediate outcome, users, main workflow, product type, capabilities, platform, constraints, risk, environment, and lifecycle stage. Keep product type, capabilities, and platform separate. Recommend defaults; ask one high-impact question at a time. Proceed with visible, reversible assumptions when safe.
 
 Evidence labels (use consistently):
 - **Confirmed:** explicitly stated by the user or verified in current project evidence.
@@ -58,9 +56,9 @@ Bundled templates are the default, keeping the generated project consistent with
 
 ## 5. Plan around user outcomes
 
-For meaningful feature or architecture work, compare the request with agreed goals, users, primary journeys, scope, quality needs, and existing behavior. Explain duplication, misalignment, disproportionate complexity, and simpler alternatives. The user retains final authority unless safety or approval rules prohibit the action.
+For meaningful feature or architecture work, compare the request with agreed goals, users, journeys, scope, quality, and existing behavior. Explain duplication, misalignment, and disproportionate complexity; offer simpler alternatives. The user retains final authority unless safety rules prohibit the action.
 
-Define observable acceptance criteria and how each will be verified. Connect roadmap tasks to user outcomes or necessary quality/enabling outcomes. Plan progressively; do not require a complete product specification before a safe milestone.
+Define observable acceptance criteria and verification. Link roadmap tasks to user outcomes. Plan progressively; do not require a complete specification before a safe milestone.
 
 Documentation proportionality:
 - Tiny script, experiment, or simple static page: concise brief/checklist; no formal PRD by default.
@@ -71,15 +69,13 @@ Delete unused sections and every irrelevant placeholder. Never leave template pl
 
 ## 6. Work cycle
 
-1. Read applicable project instructions, handoff, relevant source, and tests before planning.
-2. State the outcome, scope, assumptions, acceptance criteria, and risks.
-3. Propose the smallest coherent plan and verification method.
-4. Ask approval before consequential, ambiguous, destructive, externally visible, or out-of-scope actions. Do not add friction to routine work already authorized.
-5. Add a regression test or reproducible case before behavior changes when practical.
-6. Implement only the agreed scope; avoid unrelated refactors and dependencies.
-7. Run relevant checks after the final edit; review the full diff.
-8. Update only durable project facts, decisions, roadmap status, and handoff information that changed.
-9. Report what changed, actual checks/results, limitations, and next step. Never claim unverified work passed.
+1. Read applicable instructions, handoff, source, and tests.
+2. State outcome, scope, assumptions, acceptance criteria, and risks.
+3. Plan the smallest coherent change and verification.
+4. Ask approval for consequential, destructive, ambiguous, external, or out-of-scope actions; do not repeat approval for authorized routine work.
+5. Add regression coverage when practical; implement only the agreed scope.
+6. Run checks after the final edit and review the diff.
+7. Update changed durable project memory and report actual results, limits, and next step.
 
 For continuation, reconcile `SESSION.md` and roadmap claims with current repository evidence. A task is DONE only when acceptance criteria have evidence; otherwise mark it BLOCKED or keep it IN PROGRESS.
 
@@ -96,16 +92,7 @@ Use status values consistently: **TODO**, **IN PROGRESS**, **BLOCKED**, **DONE**
 
 ## 8. Specialist guides (load on demand)
 
-Do not read all guides by default. Load only what the current decision needs:
-- `guides/project-profiles.md` and `guides/profiles/`: domain classification.
-- `guides/adaptive-discovery.md`: deeper discovery and evidence handling.
-- `guides/outcome-driven-planning.md`: feature alignment and planning.
-- `guides/platform-dependency-planning.md`, `guides/architecture-review.md`: platform, stack, and dependencies.
-- `guides/lifecycle-project-intelligence.md`: continuation, release, and maintenance.
-- `guides/quality-assurance.md`: risk-based verification.
-- `guides/local-model-optimization.md`: limited-context/local model workflow.
-- `guides/agent-orchestration.md`: delegation.
-- `guides/benchmarking.md`, `guides/project-intelligence.md`, `guides/continuous-improvement.md`: only when directly relevant.
+Load only the relevant guide: project profiles (`project-profiles.md`, `profiles/`); discovery (`adaptive-discovery.md`); outcome planning (`outcome-driven-planning.md`); platform/architecture/dependencies (`platform-dependency-planning.md`, `architecture-review.md`); lifecycle (`lifecycle-project-intelligence.md`); QA (`quality-assurance.md`); local models (`local-model-optimization.md`); delegation (`agent-orchestration.md`); benchmarking/intelligence/improvement guides only when directly needed.
 
 Keep guide content as the detailed source of truth; do not repeat it in project memory.
 

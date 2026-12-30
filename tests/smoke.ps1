@@ -120,6 +120,8 @@ Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 try {
+    $defaultLocalCode = Invoke-Generator @("-Name", "DefaultLocalApp", "-Location", $tempRoot)
+    Check "bundled templates take precedence over a mutable source.txt URL" (($defaultLocalCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "DefaultLocalApp") "SESSION.md")))
     $code = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-Source", $catalogDir)
     $proj = Join-Path $tempRoot "SmokeApp"
     Check "create project from skill folder source (exit 0)" ($code -eq 0)

@@ -1,10 +1,10 @@
-# New Project Kit
+# Ideatch — Your Adaptive AI Development Partner
 
-[![PowerShell CI](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/new-project-kit/actions/workflows/windows-smoke.yml)
+[![PowerShell CI](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml/badge.svg?branch=main)](https://github.com/hoomantch/ideatch/actions/workflows/windows-smoke.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Skill package](https://img.shields.io/badge/skill%20package-v14-blue)](catalog/index.json)
 
-A lightweight, model-agnostic project bootstrap and development workflow for **OpenCode and other coding agents**.
+**Build Better, Together.** Ideatch is an adaptive AI development partner for turning ideas into well-planned, maintainable software. It coordinates discovery, planning, implementation, and verification through OpenCode and other coding agents.
 
 New Project Kit helps an agent turn an idea into a structured, maintainable project—and supports the work through development, verification, release preparation, and maintenance. v14 adds adaptive discovery, modular project profiles, outcome-driven planning, requirement-first technology/dependency selection, lifecycle intelligence, and evidence-based quality gates. It provides reusable project documents, optional specialist guides, and a safe PowerShell generator. It works with local and hosted models and does not depend on a specific provider, model size, or context window.
 
@@ -15,7 +15,7 @@ New Project Kit helps an agent turn an idea into a structured, maintainable proj
 Requirements: **Windows PowerShell 5.1** on Windows, or **PowerShell 7** on Windows and Linux. macOS is not a supported target. Git is only needed if you want to clone the repository or use the optional Git initialization feature in the generator.
 
 ```powershell
-git clone https://github.com/hoomantch/new-project-kit.git
+git clone https://github.com/hoomantch/ideatch.git
 cd new-project-kit
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -66,7 +66,7 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 - [Release checklist](RELEASE_CHECKLIST.md)
 - [Security policy](SECURITY.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
-- [Report a bug](https://github.com/hoomantch/new-project-kit/issues/new?template=bug_report.yml)
+- [Report a bug](https://github.com/hoomantch/ideatch/issues/new?template=bug_report.yml)
 
 ## What is included
 
@@ -90,7 +90,7 @@ The generated project contains `AGENTS.md`, `PROJECT.md`, `ROADMAP.md`, `DECISIO
 The repository separates the **active skill package**, **repository tooling**, **tests**, and **historical editions**.
 
 ```text
-new-project-kit/
+ideatch/
 ├── .github/
 │   └── workflows/
 │       └── windows-smoke.yml       # Windows PowerShell CI
@@ -214,7 +214,7 @@ The generator resolves templates in this order:
 
 The current raw template base is:
 
-`https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project`
+`https://raw.githubusercontent.com/hoomantch/ideatch/main/catalog/new-project`
 
 The installer copies the bundled skill package to the local OpenCode skills directory. The generator can still use bundled templates when the network is unavailable.
 

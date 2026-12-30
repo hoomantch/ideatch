@@ -1,31 +1,26 @@
 # SESSION — <Project Name>
 
-> Current handoff, not a diary. Keep only information needed to continue safely.
+> Handoff ringkas; hapus bagian yang tidak relevan. / Concise handoff; delete irrelevant sections.
 
-## Current state
-- **Date:** <YYYY-MM-DD>
-- **Milestone / task:** <ID and outcome>
-- **Status:** NOT STARTED / IN PROGRESS / BLOCKED / DONE
-- **Last known commit:** <hash or none>
+## Current state / Kondisi
+- **Date / Tanggal:** <YYYY-MM-DD>
+- **Milestone / Task:** <ID or short outcome>
+- **Status:** TODO / IN PROGRESS / BLOCKED / DONE
+- **Last commit:** <hash or none>
 
-## Outcome and changes
-- <What changed or was learned>
+## Changes / Perubahan
+- <What changed or was learned; remove this line if empty>
 - **Files:** <paths and purpose>
 
-## Verification
+## Verification / Verifikasi
 | Check | Result | Evidence / limitation |
-|-------|--------|-----------------------|
-| <command or manual check> | PASS / FAIL / NOT RUN | <exit code, output summary, or reason not run> |
+|---|---|---|
+| <command or manual check> | PASS / FAIL / NOT RUN | <evidence or reason> |
 
-## Decisions and assumptions
-- <Link decision IDs in DECISIONS.md; list only unresolved assumptions here>
+## Blockers / Hambatan
+- <Issue and next diagnostic action; delete if none>
 
-## Blockers and known issues
-- <Issue, impact, and next diagnostic action>
+## Next action / Langkah berikutnya
+1. <One concrete, verifiable step>
 
-## Next action
-1. <One concrete next step>
-2. <Relevant files or commands to inspect>
-
-## Handoff prompt
-Read AGENTS.md and this handoff. Inspect the relevant project documents and source files before acting. Summarize the current state and propose the next smallest verifiable step; do not assume checks passed unless evidence is recorded.
+Read AGENTS.md and this handoff. Inspect relevant project files before continuing; never assume a check passed without evidence.

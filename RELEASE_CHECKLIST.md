@@ -1,6 +1,6 @@
 # Release checklist
 
-Use this checklist when preparing a New Project Kit repository release. The installable skill package version is maintained in `catalog/index.json`; repository documentation-only changes do not require a package version bump.
+Use this checklist when preparing an Ideatch repository release. The installable skill package version is maintained in `catalog/index.json`; repository documentation-only changes do not require a package version bump.
 
 ## Before tagging
 

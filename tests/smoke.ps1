@@ -344,7 +344,7 @@ try {
     $sourceAfterInvalidRepoUrl = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     Check "installer rejects malformed RepoUrl without changing source or destination" (($invalidRepoUrlCode -ne 0) -and (-not (Test-Path -LiteralPath $invalidRepoUrlDest)) -and ($sourceBefore -ceq $sourceAfterInvalidRepoUrl))
 
-    $successfulRepoUrl = "https://raw.githubusercontent.com/hoomantch/new-project-kit/main/catalog/new-project"
+    $successfulRepoUrl = "https://raw.githubusercontent.com/hoomantch/ideatch/main/catalog/new-project"
     $successfulRepoDest = Join-Path $tempRoot "installed-with-repourl"
     $sourceBeforeSuccessfulInstall = [System.IO.File]::ReadAllText($sourceFile, [System.Text.Encoding]::UTF8)
     try {

@@ -2,11 +2,22 @@
 
 All notable changes to the installable Ideatch package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current package version is **14**.
+This project uses the package version in `catalog/index.json`. The current public package version is **1.0.0**. Earlier numbered entries below document development iterations that led to the first public release; they were not separate public releases.
 
 ## [Unreleased]
 
-Future changes after v14 will be recorded here.
+Future changes after 1.0.0 will be recorded here.
+
+## [1.0.0] - 2026-12-31
+
+- First public release of Ideatch.
+- Consolidate the adaptive, outcome-driven project development workflow and modular project profiles.
+- Include lifecycle support, requirement-first technology and dependency planning, project memory templates, specialist guides, and a safe PowerShell installer/generator.
+- Support Windows PowerShell 5.1 on Windows and PowerShell 7 on Windows/Linux; macOS is not a supported target.
+
+## Development history (pre-1.0)
+
+The following entries record internal development iterations, not published product releases.
 
 ## [14] - 2026-12-29
 

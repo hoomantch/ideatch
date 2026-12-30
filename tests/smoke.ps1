@@ -89,7 +89,7 @@ foreach ($doc in $communityDocs) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $doc))) { $communityDocsOk = $false }
 }
 Check "open-source contribution and policy documents exist" $communityDocsOk
-Check "agent behavior scenario matrix covers inquiry, small, large, and continuation" ((Test-Path -LiteralPath (Join-Path $root "tests/agent-scenarios.md")) -and (([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")) -match "A1 — General question") -and ([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")) -match "A4 — Continue existing project")))
+Check "agent behavior scenario matrix covers inquiry, small, large, and continuation" ((Test-Path -LiteralPath (Join-Path $root "tests/agent-scenarios.md")) -and (([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A1 - General question")) -and ([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A4 - Continue existing project"))))
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
 Check "Agent Skills metadata name matches the lowercase folder name" ($skillText -match "(?m)^name: new-project$")
 Check "core skill is concise (under 8 KB)" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8192)

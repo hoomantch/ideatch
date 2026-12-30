@@ -7,8 +7,8 @@ Use this checklist when preparing an Ideatch repository release. The installable
 - [ ] Confirm the intended package version in `catalog/index.json`.
 - [ ] Confirm the matching version section and date in `CHANGELOG.md`.
 - [ ] Confirm all installable paths are registered exactly once in `catalog/index.json` and all registered files exist.
-- [ ] Review the v14 manual behavior scenarios (Phases 1–7) and record any known gaps; do not describe them as automated tests.
-- [ ] Confirm the README package-version badge matches the catalog.
+- [ ] Review the manual development behavior scenarios (Phases 1–7) and record any known gaps; do not describe them as automated tests.
+- [ ] Confirm the README package-version badge matches the catalog and displays `1.0.0` for the first public release.
 - [ ] Review the complete diff from the previous release; exclude archived files unless the release intentionally changes them.
 - [ ] Run `tests/smoke.ps1` on Windows PowerShell 5.1 and PowerShell 7.
 - [ ] Confirm the latest GitHub Actions run for the exact `main` commit is complete and green:
@@ -41,6 +41,8 @@ Do not create a tag or publish a release from an unverified commit. Do not claim
 
 ## Versioning
 
+- Use semantic versioning for public package releases. The first public release is `1.0.0`.
+- Keep internal development iteration numbers separate from public release versions.
 - Bump `catalog/index.json` when installable skill content changes.
 - Update `CHANGELOG.md` for every package release.
 - Documentation-only repository maintenance does not, by itself, change the installable skill package version.

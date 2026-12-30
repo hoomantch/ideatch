@@ -142,11 +142,22 @@ function Get-SourceSetting {
 
 # --- Fetch templates (source-matched cache -> bundled local) ---------------
 $explicitSource = -not [string]::IsNullOrWhiteSpace($Source)
-$source = Get-SourceSetting
+$source = ""
+if ($explicitSource) { $source = $Source.Trim() }
 $templates = $null
 $sourceLabel = ""
 
-if ($source -match '^https?://') {
+if (-not $explicitSource) {
+    try {
+        $templates = Read-TemplatesFromDir -Dir $localTemplateDir
+        $sourceLabel = "bundled local templates (versioned with this skill)"
+    } catch {
+        $source = Get-SourceSetting
+        Write-Host "WARNING: bundled templates unavailable; trying configured source." -ForegroundColor Yellow
+    }
+}
+
+if (($null -eq $templates) -and ($source -match '^https?://')) {
     $base = $source.TrimEnd('/')
     $templateBase = "$base/templates"
     if ($base -match '/templates$') {
@@ -200,7 +211,7 @@ if ($source -match '^https?://') {
             } catch { Write-Host "WARNING: matching cache is not valid: $($_.Exception.Message)" -ForegroundColor Yellow; $templates = $null }
         } else { Write-Host "No cache exists for this exact source URL; bundled templates will be used." -ForegroundColor Yellow }
     }
-} elseif (-not [string]::IsNullOrWhiteSpace($source)) {
+} elseif (($null -eq $templates) -and (-not [string]::IsNullOrWhiteSpace($source))) {
     $dir = $source.TrimEnd([char[]]@('\', '/'))
     if ((Split-Path -Leaf $dir) -ne "templates") {
         $sub = Join-Path $dir "templates"

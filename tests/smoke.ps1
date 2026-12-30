@@ -198,7 +198,7 @@ try {
 
     $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "reserved Windows name rejected" ($codeReserved -ne 0)
-    $codeWindowsInvalid = Invoke-Generator @("-Name", "bad:name", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    $codeWindowsInvalid = Invoke-Generator @("-Name", "a:b*c?", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "Windows-invalid filename characters rejected on every OS" ($codeWindowsInvalid -ne 0)
     $codeRelativeLocation = Invoke-Generator @("-Name", "RelativeLocation", "-Location", ".", "-NoGit", "-Source", $catalogDir)
     Check "relative project locations rejected" ($codeRelativeLocation -ne 0)

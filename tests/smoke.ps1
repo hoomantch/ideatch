@@ -92,7 +92,7 @@ Check "open-source contribution and policy documents exist" $communityDocsOk
 Check "agent behavior scenario matrix covers inquiry, small, large, and continuation" ((Test-Path -LiteralPath (Join-Path $root "tests/agent-scenarios.md")) -and (([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A1 - General question")) -and ([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A4 - Continue existing project"))))
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
 Check "Agent Skills metadata name matches the lowercase folder name" ($skillText -match "(?m)^name: new-project$")
-Check "core skill is concise (under 8 KB)" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8192)
+Check "core skill is concise (under 8 KB (8000 bytes))" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8000)
 Check "core skill classifies intent before project creation and requires absolute workspace" (($skillText.IndexOf("## 1. Classify intent") -lt $skillText.IndexOf("## 4. Create a project safely")) -and $skillText.Contains("absolute workspace path"))
 $referencesAllGuides = $true
 foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "platform-dependency-planning.md", "lifecycle-project-intelligence.md", "quality-assurance.md", "agent-orchestration.md", "local-model-optimization.md")) {

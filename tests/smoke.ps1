@@ -71,11 +71,11 @@ $skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
         if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
-    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "14")
+    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "1.0.0")
 } catch {
     $indexOk = $false
 }
-Check "catalog/index.json valid, v14, unique, and all listed files exist" $indexOk
+Check "catalog/index.json valid, v1.0.0, unique, and all listed files exist" $indexOk
 $guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md", "guides/adaptive-discovery.md", "guides/outcome-driven-planning.md", "guides/platform-dependency-planning.md", "guides/lifecycle-project-intelligence.md", "guides/profiles/README.md", "guides/profiles/game.md", "guides/profiles/website-content.md", "guides/profiles/web-app-saas.md", "guides/profiles/commerce-operations.md", "guides/profiles/desktop-mobile.md", "guides/profiles/automation-backend.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {

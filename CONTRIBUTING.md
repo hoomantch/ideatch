@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping improve New Project Kit.
+Thank you for helping improve Ideatch.
 
 ## Where changes belong
 

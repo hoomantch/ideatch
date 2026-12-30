@@ -99,6 +99,8 @@ ideatch/
 ├── archive/                        # Historical editions; not used by installer
 │   ├── legacy-v2/
 │   └── legacy-v3-id/
+├── docs/                           # Development records and design history
+│   └── v14/                        # Internal implementation and scenario records
 ├── catalog/
 │   ├── index.json                  # OpenCode skill catalog and package version
 │   └── new-project/                # Canonical, installable skill package
@@ -112,6 +114,9 @@ ideatch/
 │   └── smoke.ps1                  # Offline generator/installer tests
 ├── install.ps1                     # Installs or updates the skill
 ├── LICENSE
+├── CONTRIBUTING.md
+├── SECURITY.md
+├── CODE_OF_CONDUCT.md
 └── README.md
 ```
 

@@ -9,10 +9,9 @@
   initializes Git and creates an initial commit only when -Git is explicitly supplied.
 
   Template source order:
-    1. -Source (http/https URL or local folder, either the skill folder or its templates folder)
-    2. source.txt in the skill folder (raw GitHub URL)
-    3. local cache (cache\templates) when the download fails
-    4. templates\ in the skill folder (offline fallback)
+    1. -Source when explicitly supplied (failure is fatal)
+    2. bundled templates\ for normal version-consistent operation
+    3. source.txt and a source-matched cache only if bundled templates are unavailable
 
 .PARAMETER Name
   Project name / new project folder name. Required.
@@ -36,7 +35,7 @@
   powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name ShopApp -Location "D:\Projects"
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name DailyNotes -NoGit
+  powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name DailyNotes -Location "D:\Projects" -NoGit
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -256,7 +255,7 @@ if (Test-Path -LiteralPath $projectDir) {
     }
     $existing = @(Get-ChildItem -LiteralPath $projectDir -Force)
     if (($existing.Count -gt 0) -and (-not $Force)) {
-        throw "Folder already exists and is not empty: $projectDir`nUse -Force to copy the templates again (files with the same name are overwritten)."
+        throw "Folder already exists and is not empty: $projectDir`nUse -Force to copy the templates again (existing documents are backed up before replacement)."
     }
     Write-Host "Folder already exists: $projectDir (existing template files will be backed up before replacement)" -ForegroundColor Yellow
 } else {

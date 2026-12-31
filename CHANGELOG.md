@@ -2,11 +2,21 @@
 
 All notable changes to the installable Ideatch package are documented here.
 
-This project uses the package version in `catalog/index.json`. The current public package version is **1.0.0**. Earlier numbered entries below document development iterations that led to the first public release; they were not separate public releases.
+This project uses the package version in `catalog/index.json`. The current public package version is **1.1.0**. Earlier numbered entries below document development iterations that led to the first public release; they were not separate public releases.
 
 ## [Unreleased]
 
-Future changes after 1.0.0 will be recorded here.
+Future changes after 1.1.0 will be recorded here.
+
+## [1.1.0] - 2026-12-31
+
+- Back up existing project documents before generator `-Force` overwrites them.
+- Back up locally modified or untracked installed files before package updates.
+- Bind template cache entries to their exact source URL and fail clearly for an unavailable explicit `-Source`.
+- Require an absolute workspace path and reject locations inside the installed skill directory.
+- Prefer bundled templates for version-consistent project generation; validate Windows-invalid names on every OS.
+- Correct Agent Skills metadata, streamline the core skill, standardize evidence/status vocabulary, and add a lightweight bilingual project brief.
+- Make `.gitignore` conservative and document controlled agent behavior scenarios; agent runtime scenarios remain manual.
 
 ## [1.0.0] - 2026-12-31
 

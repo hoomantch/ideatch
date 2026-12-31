@@ -123,6 +123,16 @@ if ($PSCmdlet.ShouldProcess($Destination, "Install or update the new-project ski
         }
     }
 
+    function Backup-InstallerFile {
+        param([string]$SourcePath, [string]$RelativePath, [string]$DestinationRoot)
+        $backupRoot = Join-Path $DestinationRoot (".ideatch-backups/" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+        $backupPath = Join-Path $backupRoot ($RelativePath -replace "/", [System.IO.Path]::DirectorySeparatorChar)
+        $backupParent = Split-Path -Parent $backupPath
+        if (-not (Test-Path -LiteralPath $backupParent)) { New-Item -ItemType Directory -Path $backupParent -Force | Out-Null }
+        Copy-Item -LiteralPath $SourcePath -Destination $backupPath -Force
+        Write-Host "  ! backed up locally modified or untracked file: $RelativePath -> $backupPath" -ForegroundColor Yellow
+    }
+
     $manifestEntries = @()
     foreach ($relative in $packageFiles) {
         $sourcePath = Join-Path $sourceSkill ($relative -replace "/", [System.IO.Path]::DirectorySeparatorChar)
@@ -133,6 +143,14 @@ if ($PSCmdlet.ShouldProcess($Destination, "Install or update the new-project ski
         }
         if ((Test-Path -LiteralPath $destinationPath) -and -not (Test-Path -LiteralPath $destinationPath -PathType Leaf)) {
             throw "A directory conflicts with a package file path: $destinationPath"
+        }
+        if (Test-Path -LiteralPath $destinationPath -PathType Leaf) {
+            $destinationHash = (Get-FileHash -LiteralPath $destinationPath -Algorithm SHA256).Hash
+            $knownHash = $null
+            if ($previousManaged.ContainsKey($relative)) { $knownHash = [string]$previousManaged[$relative] }
+            if (($null -eq $knownHash) -or ($destinationHash -ne $knownHash)) {
+                Backup-InstallerFile -SourcePath $destinationPath -RelativePath $relative -DestinationRoot $Destination
+            }
         }
         Copy-Item -LiteralPath $sourcePath -Destination $destinationPath -Force
         $hash = (Get-FileHash -LiteralPath $destinationPath -Algorithm SHA256).Hash

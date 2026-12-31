@@ -1,27 +1,25 @@
-# Adjust to your project type. NEVER commit secrets.
-
-# Secrets
+# Safe cross-project defaults. NEVER commit secrets.
 .env
 .env.*
 !.env.example
 
-# Dependencies & build
+# Common dependency caches
 node_modules/
 .venv/
 venv/
 __pycache__/
 *.pyc
-dist/
-build/
-target/
 
-# Local data
-*.db
-*.sqlite
-*.sqlite3
-
-# OS & editors
+# OS metadata
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
+
+# Optional: enable only when this project treats these as generated/local.
+# dist/
+# build/
+# target/
+# *.db
+# *.sqlite
+# *.sqlite3
+# .idea/
+# .vscode/

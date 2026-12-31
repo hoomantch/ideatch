@@ -71,11 +71,11 @@ $skillDir = Join-Path (Join-Path $root "catalog") $skillName
     foreach ($f in $index.skills[0].files) {
         if (-not (Test-Path -LiteralPath (Join-Path $skillDir ($f -replace "/", [System.IO.Path]::DirectorySeparatorChar)))) { $missing += $f }
     }
-    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "1.0.0")
+    $indexOk = ($skillName -eq "new-project") -and ($missing.Count -eq 0) -and $noDuplicateFiles -and ($packageVersion -eq "1.1.0")
 } catch {
     $indexOk = $false
 }
-Check "catalog/index.json valid, v1.0.0, unique, and all listed files exist" $indexOk
+Check "catalog/index.json valid, v1.1.0, unique, and all listed files exist" $indexOk
 $guideFiles = @("guides/README.md", "guides/project-profiles.md", "guides/architecture-review.md", "guides/quality-assurance.md", "guides/local-model-optimization.md", "guides/benchmarking.md", "guides/agent-orchestration.md", "guides/project-intelligence.md", "guides/continuous-improvement.md", "guides/adaptive-discovery.md", "guides/outcome-driven-planning.md", "guides/platform-dependency-planning.md", "guides/lifecycle-project-intelligence.md", "guides/profiles/README.md", "guides/profiles/game.md", "guides/profiles/website-content.md", "guides/profiles/web-app-saas.md", "guides/profiles/commerce-operations.md", "guides/profiles/desktop-mobile.md", "guides/profiles/automation-backend.md")
 $guidesOk = $true
 foreach ($f in $guideFiles) {
@@ -89,7 +89,11 @@ foreach ($doc in $communityDocs) {
     if (-not (Test-Path -LiteralPath (Join-Path $root $doc))) { $communityDocsOk = $false }
 }
 Check "open-source contribution and policy documents exist" $communityDocsOk
+Check "agent behavior scenario matrix covers inquiry, small, large, and continuation" ((Test-Path -LiteralPath (Join-Path $root "tests/agent-scenarios.md")) -and (([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A1 - General question")) -and ([System.IO.File]::ReadAllText((Join-Path $root "tests/agent-scenarios.md")).Contains("A4 - Continue existing project"))))
 $skillText = [System.IO.File]::ReadAllText((Join-Path $catalogDir "SKILL.md"), [System.Text.Encoding]::UTF8)
+Check "Agent Skills metadata name matches the lowercase folder name" ($skillText -match "(?m)^name: new-project$")
+Check "core skill is concise (under 8 KB (8000 bytes))" (([System.IO.File]::ReadAllBytes((Join-Path $catalogDir "SKILL.md"))).Length -lt 8000)
+Check "core skill classifies intent before project creation and requires absolute workspace" (($skillText.IndexOf("## 1. Classify intent") -lt $skillText.IndexOf("## 4. Create a project safely")) -and $skillText.Contains("absolute workspace path"))
 $referencesAllGuides = $true
 foreach ($guide in @("adaptive-discovery.md", "outcome-driven-planning.md", "platform-dependency-planning.md", "lifecycle-project-intelligence.md", "quality-assurance.md", "agent-orchestration.md", "local-model-optimization.md")) {
     if (-not $skillText.Contains($guide)) { $referencesAllGuides = $false }
@@ -116,6 +120,8 @@ Check "template exists: gitignore.template" (Test-Path -LiteralPath (Join-Path $
 $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("new-project-smoke-" + [Guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Path $tempRoot -Force | Out-Null
 try {
+    $defaultLocalCode = Invoke-Generator @("-Name", "DefaultLocalApp", "-Location", $tempRoot)
+    Check "bundled templates take precedence over a mutable source.txt URL" (($defaultLocalCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "DefaultLocalApp") "SESSION.md")))
     $code = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-Source", $catalogDir)
     $proj = Join-Path $tempRoot "SmokeApp"
     Check "create project from skill folder source (exit 0)" ($code -eq 0)
@@ -181,12 +187,24 @@ try {
     Check "non-empty folder rejected without -Force" ($codeExisting -ne 0)
 
     Add-Content -LiteralPath (Join-Path $proj ".gitignore") -Value "# keep-me"
+    $projectBeforeForce = [System.IO.File]::ReadAllText((Join-Path $proj "PROJECT.md"), [System.Text.Encoding]::UTF8)
+    [System.IO.File]::WriteAllText((Join-Path $proj "PROJECT.md"), "user-authored project data")
     $codeForce = Invoke-Generator @("-Name", "SmokeApp", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir, "-Force")
     $gi = [System.IO.File]::ReadAllText((Join-Path $proj ".gitignore"), [System.Text.Encoding]::UTF8)
-    Check "-Force overwrites templates and keeps .gitignore" (($codeForce -eq 0) -and $gi.Contains("# keep-me"))
+    $projectBackups = @(Get-ChildItem -LiteralPath (Join-Path $proj ".ideatch-backups") -Recurse -File -ErrorAction SilentlyContinue)
+    $userProjectBackup = $false
+    foreach ($backup in $projectBackups) { if ([System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8) -ceq "user-authored project data") { $userProjectBackup = $true } }
+    Check "-Force backs up user-authored documents before overwrite and keeps .gitignore" (($codeForce -eq 0) -and $gi.Contains("# keep-me") -and $userProjectBackup)
 
     $codeReserved = Invoke-Generator @("-Name", "CON", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "reserved Windows name rejected" ($codeReserved -ne 0)
+    $codeWindowsInvalid = Invoke-Generator @("-Name", "a:b*c?", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
+    Check "Windows-invalid filename characters rejected on every OS" ($codeWindowsInvalid -ne 0)
+    $codeRelativeLocation = Invoke-Generator @("-Name", "RelativeLocation", "-Location", ".", "-NoGit", "-Source", $catalogDir)
+    Check "relative project locations rejected" ($codeRelativeLocation -ne 0)
+    $skillInternalLocation = Join-Path $catalogDir "skill-output"
+    $codeSkillInternal = Invoke-Generator @("-Name", "UnsafeNested", "-Location", $skillInternalLocation, "-NoGit", "-Source", $catalogDir)
+    Check "project location inside skill folder rejected" ($codeSkillInternal -ne 0)
 
     $codePathLike = Invoke-Generator @("-Name", "..\\Outside", "-Location", $tempRoot, "-NoGit", "-Source", $catalogDir)
     Check "path-like project name rejected" ($codePathLike -ne 0)
@@ -256,7 +274,7 @@ try {
     [System.IO.File]::WriteAllText($httpSourceFile, "http://127.0.0.1:$httpPort`n", (New-Object System.Text.UTF8Encoding($false)))
     $httpCode = -1
     if ($httpReady) {
-        $httpCode = Invoke-Generator -Arguments @("-Name", "HttpDownloadApp", "-Location", $tempRoot) -ScriptPath $httpGenerator
+        $httpCode = Invoke-Generator -Arguments @("-Name", "HttpDownloadApp", "-Location", $tempRoot, "-Source", ("http://127.0.0.1:" + $httpPort)) -ScriptPath $httpGenerator
     }
     $httpProject = Join-Path $tempRoot "HttpDownloadApp"
     Check "generator downloads all templates over HTTP" (($httpReady) -and ($httpCode -eq 0) -and (Test-Path -LiteralPath (Join-Path $httpProject "SESSION.md")))
@@ -269,14 +287,22 @@ try {
     New-Item -ItemType Directory -Path $fallbackSkill | Out-Null
     Copy-Item -Path (Join-Path $catalogDir "*") -Destination $fallbackSkill -Recurse -Force
     $fallbackGenerator = Join-Path (Join-Path $fallbackSkill "scripts") "new-project.ps1"
+    $fallbackBundled = Join-Path $fallbackSkill "templates"
+    $fallbackBundledBackup = Join-Path $fallbackSkill "templates-disabled"
+    Move-Item -LiteralPath $fallbackBundled -Destination $fallbackBundledBackup
     $fallbackSourceFile = Join-Path $fallbackSkill "source.txt"
-    [System.IO.File]::WriteAllText($fallbackSourceFile, "http://127.0.0.1:1/unreachable`n", (New-Object System.Text.UTF8Encoding($false)))
+    $fallbackUrl = "http://127.0.0.1:1/unreachable"
+    [System.IO.File]::WriteAllText($fallbackSourceFile, $fallbackUrl + "`n", (New-Object System.Text.UTF8Encoding($false)))
     $fallbackCache = Join-Path (Join-Path $fallbackSkill "cache") "templates"
     New-Item -ItemType Directory -Path $fallbackCache -Force | Out-Null
     Copy-Item -Path (Join-Path (Join-Path $catalogDir "templates") "*") -Destination $fallbackCache -Force
+    [System.IO.File]::WriteAllText((Join-Path $fallbackCache ".source-url"), $fallbackUrl + "`n", (New-Object System.Text.UTF8Encoding($false)))
     $cacheCode = Invoke-Generator -Arguments @("-Name", "CacheFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
-    Check "generator falls back to a valid local cache after HTTP failure" (($cacheCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "CacheFallbackApp") "SESSION.md")))
+    Check "generator uses cache only when its source URL matches" (($cacheCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "CacheFallbackApp") "SESSION.md")))
+    $explicitMismatchCode = Invoke-Generator -Arguments @("-Name", "ExplicitSourceFailure", "-Location", $tempRoot, "-Source", "http://127.0.0.1:1/different") -ScriptPath $fallbackGenerator
+    Check "failed explicit source exits with error instead of using stale cache" ($explicitMismatchCode -ne 0)
     Remove-Item -LiteralPath $fallbackCache -Recurse -Force
+    Move-Item -LiteralPath $fallbackBundledBackup -Destination $fallbackBundled
     $bundledCode = Invoke-Generator -Arguments @("-Name", "BundledFallbackApp", "-Location", $tempRoot) -ScriptPath $fallbackGenerator
     Check "generator falls back to bundled templates when cache is unavailable" (($bundledCode -eq 0) -and (Test-Path -LiteralPath (Join-Path (Join-Path $tempRoot "BundledFallbackApp") "SESSION.md")))
 
@@ -362,6 +388,21 @@ try {
     }
     $installOk = ($installCode -eq 0) -and $installedPackageOk
     Check "installer copies every catalog-listed package file" $installOk
+    $installedSkillPath = Join-Path $installDest "SKILL.md"
+    $installedSourcePath = Join-Path $installDest "source.txt"
+    [System.IO.File]::WriteAllText($installedSkillPath, "user customized skill")
+    [System.IO.File]::WriteAllText($installedSourcePath, "https://example.invalid/custom-templates")
+    & $powerShellExe @powerShellArgs -File (Join-Path $root "install.ps1") -Destination $installDest 2>$null | Out-Null
+    $modifiedInstallCode = $LASTEXITCODE
+    $installerBackups = @(Get-ChildItem -LiteralPath (Join-Path $installDest ".ideatch-backups") -Recurse -File -ErrorAction SilentlyContinue)
+    $customSkillBackup = $false
+    $customSourceBackup = $false
+    foreach ($backup in $installerBackups) {
+        $backupText = [System.IO.File]::ReadAllText($backup.FullName, [System.Text.Encoding]::UTF8)
+        if ($backupText -ceq "user customized skill") { $customSkillBackup = $true }
+        if ($backupText -ceq "https://example.invalid/custom-templates") { $customSourceBackup = $true }
+    }
+    Check "installer backs up modified SKILL.md and customized source.txt before updating" (($modifiedInstallCode -eq 0) -and $customSkillBackup -and $customSourceBackup)
 
     $installManifestPath = Join-Path $installDest ".new-project-kit-manifest.json"
     $installManifest = Get-Content -LiteralPath $installManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json

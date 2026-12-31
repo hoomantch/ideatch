@@ -26,7 +26,7 @@ For an existing repository or user machine, inspect relevant evidence before rec
 
 Use the least invasive reliable inspection. Do not run destructive cleanup or change system configuration merely to discover the environment. If tools or environment cannot be inspected, mark the state **Unknown** and ask for evidence only when it blocks the next decision.
 
-Never claim a tool is installed because it appears in documentation or a previous conversation. Distinguish:
+Never claim a tool is installed because it appears in documentation or a previous conversation. Use the shared evidence states: Confirmed, Inferred, Assumed, Unknown, or Not applicable. For environment inventory, also record the operational result separately: installed, missing, unavailable to inspect, or not needed. A user-reported installation remains **Inferred** until checked in the current environment.
 - **Verified:** directly confirmed by current inspection or successful command.
 - **Reported:** stated by the user but not independently checked in this session.
 - **Unknown:** not checked or not observable.

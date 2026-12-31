@@ -1,21 +1,22 @@
 # DECISIONS — <Project Name>
 
-> Record durable choices that affect architecture, cost, security, data, compatibility, or future work. Avoid logging trivial implementation details.
+> Catat keputusan penting yang berdampak jangka panjang. / Record only durable decisions with meaningful impact.
 
-## Decision record
+Delete this file if the project has no consequential decisions yet. Remove unused fields and placeholders.
 
-### D-001 — <Short decision title>
-- **Date:** <YYYY-MM-DD>
+## Decision record / Catatan keputusan
+
+### D-001 — <Short title>
+- **Date / Tanggal:** <YYYY-MM-DD>
 - **Status:** PROPOSED / ACCEPTED / REJECTED / DEFERRED / SUPERSEDED
-- **Context:** <problem or constraint>
-- **Decision:** <chosen option>
-- **Alternatives:** <credible alternatives and why not chosen>
-- **Trade-offs / consequences:** <costs, risks, migration implications>
-- **Validation:** <evidence, source, or follow-up needed>
+- **Context / Konteks:** <problem or constraint>
+- **Decision / Keputusan:** <chosen option>
+- **Alternatives / Alternatif:** <other viable options and why not chosen>
+- **Trade-offs / Dampak:** <cost, risk, maintenance, migration>
+- **Evidence / Validasi:** <evidence or follow-up needed>
 
----
-
-## Index
 | ID | Decision | Status |
-|----|----------|--------|
-| D-001 | <...> | PROPOSED |
+|---|---|---|
+| D-001 | <short title> | PROPOSED |
+
+Do not record trivial implementation details. Update a decision when its rationale or consequences materially change.

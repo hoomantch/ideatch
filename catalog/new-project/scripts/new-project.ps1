@@ -9,16 +9,15 @@
   initializes Git and creates an initial commit only when -Git is explicitly supplied.
 
   Template source order:
-    1. -Source (http/https URL or local folder, either the skill folder or its templates folder)
-    2. source.txt in the skill folder (raw GitHub URL)
-    3. local cache (cache\templates) when the download fails
-    4. templates\ in the skill folder (offline fallback)
+    1. -Source when explicitly supplied (failure is fatal)
+    2. bundled templates\ for normal version-consistent operation
+    3. source.txt and a source-matched cache only if bundled templates are unavailable
 
 .PARAMETER Name
   Project name / new project folder name. Required.
 
 .PARAMETER Location
-  Parent folder where the project will be created. Default: current directory.
+  Absolute parent workspace path where the project will be created. Required.
 
 .PARAMETER Git
   Explicitly initialize Git and create an initial commit when Git identity is configured.
@@ -27,7 +26,7 @@
   Deprecated compatibility switch. Git is now opt-in, so this switch is no longer needed.
 
 .PARAMETER Force
-  Allow copying templates into an existing folder (templates are overwritten; .gitignore is not).
+  Allow copying templates into an existing folder. Existing files are backed up before replacement.
 
 .PARAMETER Source
   Override the template source: URL (http/https) or local folder (skill folder or templates folder).
@@ -36,13 +35,13 @@
   powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name ShopApp -Location "D:\Projects"
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name DailyNotes -NoGit
+  powershell -ExecutionPolicy Bypass -File .\new-project.ps1 -Name DailyNotes -Location "D:\Projects" -NoGit
 #>
 param(
     [Parameter(Mandatory = $true)]
     [string]$Name,
 
-    [string]$Location = ".",
+    [string]$Location = "",
 
     [switch]$NoGit,
 
@@ -64,7 +63,8 @@ if ([string]::IsNullOrWhiteSpace($Name)) {
 }
 $Name = $Name.Trim()
 $invalidChars = [System.IO.Path]::GetInvalidFileNameChars()
-if ($Name.IndexOfAny($invalidChars) -ge 0) {
+$windowsInvalidPattern = '[<>:`"/\\|?*]'
+if (($Name.IndexOfAny($invalidChars) -ge 0) -or ($Name -match $windowsInvalidPattern)) {
     throw "Project name contains invalid characters: $Name"
 }
 if ($Name.EndsWith(".") -or $Name.EndsWith(" ")) {
@@ -111,7 +111,7 @@ function Get-RemoteTemplateText {
     $request.Method = "GET"
     $request.Timeout = 15000
     $request.ReadWriteTimeout = 15000
-    $request.UserAgent = "Ideatch/14"
+    $request.UserAgent = "Ideatch/1.1"
     $response = $null
     $reader = $null
     try {
@@ -140,12 +140,24 @@ function Get-SourceSetting {
     return ""
 }
 
-# --- Fetch templates (GitHub -> cache -> local) ----------------------------
-$source = Get-SourceSetting
+# --- Fetch templates (source-matched cache -> bundled local) ---------------
+$explicitSource = -not [string]::IsNullOrWhiteSpace($Source)
+$source = ""
+if ($explicitSource) { $source = $Source.Trim() }
 $templates = $null
 $sourceLabel = ""
 
-if ($source -match '^https?://') {
+if (-not $explicitSource) {
+    try {
+        $templates = Read-TemplatesFromDir -Dir $localTemplateDir
+        $sourceLabel = "bundled local templates (versioned with this skill)"
+    } catch {
+        $source = Get-SourceSetting
+        Write-Host "WARNING: bundled templates unavailable; trying configured source." -ForegroundColor Yellow
+    }
+}
+
+if (($null -eq $templates) -and ($source -match '^https?://')) {
     $base = $source.TrimEnd('/')
     $templateBase = "$base/templates"
     if ($base -match '/templates$') {
@@ -182,20 +194,24 @@ if ($source -match '^https?://') {
             foreach ($f in $files) {
                 [System.IO.File]::WriteAllText((Join-Path $cacheDir $f), [string]$remote[$f], $utf8Cache)
             }
+            [System.IO.File]::WriteAllText((Join-Path $cacheDir ".source-url"), $base + "`n", $utf8Cache)
         } catch {
             Write-Host "WARNING: failed to save cache: $($_.Exception.Message)" -ForegroundColor Yellow
         }
-    } elseif (Test-Path -LiteralPath $cacheDir) {
-        try {
-            $templates = Read-TemplatesFromDir -Dir $cacheDir
-            $sourceLabel = "local cache: $cacheDir"
-            Write-Host "Using the last cached templates." -ForegroundColor Yellow
-        } catch {
-            Write-Host "WARNING: cache is not valid: $($_.Exception.Message)" -ForegroundColor Yellow
-            $templates = $null
-        }
+    } else {
+        if ($explicitSource) { throw "The explicitly selected template source failed; refusing to use another source or stale cache." }
+        $cacheSourceFile = Join-Path $cacheDir ".source-url"
+        $cachedSource = ""
+        if (Test-Path -LiteralPath $cacheSourceFile) { $cachedSource = ([string](Get-Content -LiteralPath $cacheSourceFile -Raw -Encoding UTF8)).Trim() }
+        if (($cachedSource -ceq $base) -and (Test-Path -LiteralPath $cacheDir)) {
+            try {
+                $templates = Read-TemplatesFromDir -Dir $cacheDir
+                $sourceLabel = "source-matched cache: $cacheDir"
+                Write-Host "Using cached templates for the same source URL." -ForegroundColor Yellow
+            } catch { Write-Host "WARNING: matching cache is not valid: $($_.Exception.Message)" -ForegroundColor Yellow; $templates = $null }
+        } else { Write-Host "No cache exists for this exact source URL; bundled templates will be used." -ForegroundColor Yellow }
     }
-} elseif (-not [string]::IsNullOrWhiteSpace($source)) {
+} elseif (($null -eq $templates) -and (-not [string]::IsNullOrWhiteSpace($source))) {
     $dir = $source.TrimEnd([char[]]@('\', '/'))
     if ((Split-Path -Leaf $dir) -ne "templates") {
         $sub = Join-Path $dir "templates"
@@ -208,6 +224,21 @@ if ($source -match '^https?://') {
 if ($null -eq $templates) {
     $templates = Read-TemplatesFromDir -Dir $localTemplateDir
     $sourceLabel = "local templates (fallback): $localTemplateDir"
+}
+
+# --- Validate the workspace location ---------------------------------------
+if ([string]::IsNullOrWhiteSpace($Location)) {
+    throw "Location is required. Supply an absolute workspace path with -Location."
+}
+if (-not [System.IO.Path]::IsPathRooted($Location)) {
+    throw "Location must be an absolute path: $Location"
+}
+
+$skillFull = [System.IO.Path]::GetFullPath($skillDir).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+$locationCheck = [System.IO.Path]::GetFullPath($Location).TrimEnd([System.IO.Path]::DirectorySeparatorChar, [System.IO.Path]::AltDirectorySeparatorChar)
+$skillPrefix = $skillFull + [System.IO.Path]::DirectorySeparatorChar
+if ([string]::Equals($locationCheck, $skillFull, [System.StringComparison]::OrdinalIgnoreCase) -or $locationCheck.StartsWith($skillPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+    throw "Project location cannot be inside the Ideatch skill folder: $locationCheck"
 }
 
 # --- Prepare the target folder ---------------------------------------------
@@ -225,12 +256,28 @@ if (Test-Path -LiteralPath $projectDir) {
     }
     $existing = @(Get-ChildItem -LiteralPath $projectDir -Force)
     if (($existing.Count -gt 0) -and (-not $Force)) {
-        throw "Folder already exists and is not empty: $projectDir`nUse -Force to copy the templates again (files with the same name are overwritten)."
+        throw "Folder already exists and is not empty: $projectDir`nUse -Force to copy the templates again (existing documents are backed up before replacement)."
     }
-    Write-Host "Folder already exists: $projectDir (templates will be overwritten)" -ForegroundColor Yellow
+    Write-Host "Folder already exists: $projectDir (existing template files will be backed up before replacement)" -ForegroundColor Yellow
 } else {
     New-Item -ItemType Directory -Path $projectDir | Out-Null
     $createdProjectFolder = $true
+}
+
+# --- Backup helper ---------------------------------------------------------
+function Backup-ExistingFile {
+    param([string]$Path, [string]$ProjectPath)
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return }
+    $backupRoot = Join-Path $ProjectPath (".ideatch-backups/" + (Get-Date -Format "yyyyMMdd-HHmmss-fff"))
+    if (-not (Test-Path -LiteralPath $backupRoot)) { New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null }
+    $backupPath = Join-Path $backupRoot ([System.IO.Path]::GetFileName($Path))
+    $suffix = 1
+    while (Test-Path -LiteralPath $backupPath) {
+        $backupPath = Join-Path $backupRoot (([System.IO.Path]::GetFileNameWithoutExtension($Path)) + "-" + $suffix + [System.IO.Path]::GetExtension($Path))
+        $suffix++
+    }
+    Copy-Item -LiteralPath $Path -Destination $backupPath -Force
+    Write-Host "  ! backed up existing file: $Path -> $backupPath" -ForegroundColor Yellow
 }
 
 # --- Copy templates (UTF-8 without BOM, replace the name placeholder) ------
@@ -240,6 +287,7 @@ Write-Host "Copying templates to: $projectDir"
 foreach ($f in $files) {
     if ($f -eq "gitignore.template") { continue }
     $dst = Join-Path $projectDir $f
+    if ((Test-Path -LiteralPath $dst -PathType Leaf) -and $Force) { Backup-ExistingFile -Path $dst -ProjectPath $projectDir }
     $content = ([string]$templates[$f]).Replace("<Project Name>", $Name)
     [System.IO.File]::WriteAllText($dst, $content, $utf8NoBom)
     Write-Host "  + $f"

@@ -16,7 +16,14 @@ Use existing documentation and source code as evidence. Treat generated files, v
 
 ## Separate facts from assumptions
 
-Label findings as:
+Label findings with the shared evidence states used throughout Ideatch:
+- **Confirmed:** explicitly stated by the user or verified in current project evidence.
+- **Inferred:** strongly implied; explain when consequential.
+- **Assumed:** temporary, visible, reversible default.
+- **Unknown:** not yet investigated.
+- **Not applicable:** irrelevant to this project.
+
+Do not create a separate confidence vocabulary. Mark evidence freshness separately when a previously documented fact is contradicted by current evidence.
 - **Verified:** directly confirmed from source, config, or a successful command.
 - **Likely:** supported by evidence but not fully confirmed.
 - **Unknown:** not yet investigated.

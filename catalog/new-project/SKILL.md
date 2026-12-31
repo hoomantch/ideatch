@@ -1,6 +1,6 @@
 ---
 name: new-project
-description: Adaptive, model-agnostic project partner for planning, creating, building, testing, and maintaining projects. Activate for actual project-start requests such as "buat proyek baru", "mulai proyek", "bikin project baru", "inisialisasi proyek", or "siapkan project"; also for explicit continuation of a project managed with this workflow.
+description: Adaptive, model-agnostic project partner for planning, creating, building, testing, and maintaining projects. Activate for actual project-start requests such as "buat proyek baru", "buat project baru", "mulai proyek", "mulai project", "bikin project baru", "inisialisasi proyek", or "siapkan project"; also for explicit continuation of a project managed with this workflow.
 ---
 
 # Ideatch — New Project
